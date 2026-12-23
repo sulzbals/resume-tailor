@@ -79,6 +79,7 @@ src/resume_tailor/
 │   └── templates/classic/
 ├── reports.py           # fit and review reports, number warning
 ├── workflow.py          # LangGraph graph
+├── runs.py              # run folder, metadata and result files
 └── cli.py
 examples/                # synthetic profile, configuration, content and jobs
 tests/

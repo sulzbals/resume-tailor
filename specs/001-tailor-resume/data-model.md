@@ -25,6 +25,19 @@ The [domain model](../../docs/domain-model.md) is the source of truth for fields
 
 LLM reply shapes are private to the LLM stages and are not domain types. For example, a reply has an importance label where `JobRequirement` has a priority.
 
+## Constrained fields
+
+Tasks cite these names. The constraints themselves are defined once, in the [domain model contracts](../../docs/domain-model.md#illustrative-pydantic-contracts).
+
+| Group | Fields |
+|---|---|
+| Records | `Education.start_date`, `Education.end_date`, `Experience.start_date`, `Experience.end_date`, `Experience.allowed_titles` |
+| Configuration | `RecordSelection.mode`, `RecordSelection.max_items`, `KnowledgeBaseConfig.type`, `RenderingConfig.max_pages`, `BulletBudget.max_total`, `BulletBudget.max_per_experience`, `LlmConfig.max_concurrency`, `LlmConfig.timeout_seconds`, `RunConfig.language`, `RunConfig.section_order` |
+| Evidence | `JobRequirement.category`, `JobRequirement.priority`, `EvidenceMatch.evidence_type`, `EvidenceMatch.relevance_score`, `RequirementCoverage.verdict` |
+| Content | `BulletPlan.kind`, `ResumeBullet.kind`, `GroundedText.achievement_ids`, `Skill.achievement_ids`, `SkillGroup.skills`, `GeneratedExperienceContent.bullets` |
+| Document | `ResumeExperience.start_date`, `ResumeExperience.end_date`, `ResumeExperience.bullets`, `ResumeDocument.language`, `ResumeDocument.section_order` |
+| Run | `RunError.code`, `RunResult.status` |
+
 ## Priority
 
 | Label | Priority |
