@@ -15,6 +15,7 @@ A LangGraph-based, evidence-grounded resume-tailoring engine. It takes a job des
 | [ADR-001](docs/decisions/001-evidence-first-architecture.md) | Why evidence matching precedes wording |
 | [ADR-002](docs/decisions/002-static-data-and-assembly.md) | Why canonical facts are loaded and assembled deterministically |
 | [ADR-003](docs/decisions/003-mvp-scope-and-grounding.md) | MVP scope, experience inclusion and the limits of grounding checks |
+| [ADR-004](docs/decisions/004-llm-access-and-job-aware-writing.md) | LLM access and drawing parallels between the job and the experience |
 
 ## Responsibility boundaries
 
@@ -34,7 +35,7 @@ A LangGraph-based, evidence-grounded resume-tailoring engine. It takes a job des
 
 An experience **entry** is mixed content: employer and dates are canonical; the display title is chosen from an allowed list; its bullets are generated from achievements. Every job in the knowledge base appears, with at least one bullet.
 
-**Review before sending:** the engine checks that generated text cites real achievements, not that the wording matches them. Each run produces a report showing generated text beside its sources.
+**Review before sending:** the engine checks that generated text cites real achievements, not that the wording matches them. It warns about numbers missing from the source, but not about other invented details. Each run produces a report showing generated text beside its sources.
 
 ## Local setup example
 
@@ -45,6 +46,9 @@ knowledge_base:
 rendering:
   template: classic
   max_pages: 1
+llm:
+  base_url: http://localhost:4000/v1
+  model: GPT-OSS-20B
 sections:
   contact: { enabled: true }
   education: { enabled: true, mode: explicit_ids, ids: [edu-ufpr-bsc] }

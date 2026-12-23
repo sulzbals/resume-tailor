@@ -10,10 +10,10 @@ All operations return typed results or a structured `RunError`. Types and error 
 | **2. Achievement retrieval** | No | Requirements + KB snapshot | Candidate achievement IDs per requirement | Crosses all experiences; does not claim fit |
 | **3. Achievement ranking** | Yes | Requirements + candidate achievements | `FitReport` | Every requirement gets one coverage verdict |
 | **4a. Achievement selection** | No | `FitReport`, achievements, `BulletBudget` | `BulletPlan[]` | Every experience gets at least one bullet |
-| **4b. Experience writing** | Yes | `BulletPlan[]`, cited achievements, requirements, allowed titles | `GeneratedExperienceContent[]` | One bullet per plan; title is allowed |
+| **4b. Experience writing** | Yes | Bullets: `BulletPlan[]`, cited achievements, matched requirements. Titles: requirements, allowed titles | `GeneratedExperienceContent[]` | One bullet per plan; title is allowed |
 | **5. Skills writing** | Yes | Requirements, `FitReport`, eligible skills with achievement IDs | `SkillGroup[]` | Only eligible skills appear |
-| **6. Summary writing** | Yes | Requirements, selected achievements, bullets, employment dates | `GroundedText` | Cites achievements; no invented tenure |
-| **7. Headline writing** | Yes | Requirements, coverage, displayed titles, selected achievements | `GroundedText` | Cites achievements; truthful title |
+| **6. Summary writing** | Yes | Requirements, selected achievements, displayed titles, calculated years of experience | `GroundedText` | Cites achievements; no invented tenure |
+| **7. Headline writing** | Yes | Requirements, selected achievements, displayed titles | `GroundedText` | Cites achievements; truthful title |
 | **8. LaTeX generation** | No | Validated `ResumeDocument`, template | `.tex` + diagnostics | No wording decisions |
 | **9. PDF compilation** | No | `.tex`, page limit | `.pdf` + report | Compiler/page violations are reported |
 
@@ -30,13 +30,16 @@ All operations return typed results or a structured `RunError`. Types and error 
 ## Rules for all LLM stages
 
 - Contact details are never sent to the LLM.
+- Writing stages receive the requirements matched to their achievements, not the raw JD ([ADR-004](decisions/004-llm-access-and-job-aware-writing.md)).
 - JD text is passed as delimited, untrusted data. Instructions inside it are not followed.
-- Prompts forbid any employer, number, technology or scope absent from the cited achievements, and any claim contradicting their `limitations`.
+- Prompts forbid any employer, number, technology or scope absent from the cited achievements.
 - Output must parse into the declared type and reference only IDs supplied to that stage. Invalid output gets a bounded retry, then `LLM_OUTPUT_INVALID`. Exhausted provider errors give `LLM_REQUEST_FAILED`.
 
 ## Stage 1: decomposition
 
 An empty JD, or one with no identifiable requirements, returns `INVALID_JOB_DESCRIPTION`.
+
+The LLM labels each requirement's importance. Code converts critical, high, medium and low to priority 5, 4, 3 and 1, then keeps must-haves at 4 or above and nice-to-haves at 2 or below.
 
 ## Stage 2: retrieval
 
@@ -65,14 +68,14 @@ An **overall** bullet uses the experience's first achievement in KB order as pri
 
 ## Stage 4b: experience writing
 
-- **Targeted bullets** follow Action + Context + Result. Transferable work is worded as what was actually done, not as the JD's requirement.
+- **Targeted bullets** follow Action + Context + Result. They lead with what matters for the matched requirements. For transferable work, they state what was actually done and may draw an explicit parallel to the requirement. If no result is recorded, none is stated.
 - **Overall bullets** concisely summarize the main achievements of that job, without implying JD relevance.
-- The LLM picks `displayed_title` from `allowed_titles`. If the title is still invalid after retries, code uses `official_title` and adds a warning.
+- The LLM picks `displayed_title` from `allowed_titles` in a separate call, skipped when there is only one. If the title is still invalid after retries, code uses `official_title` and adds a warning.
 - Achievement IDs stay in structured output, never in visible text.
 
 ## Stage 5: skills
 
-Eligible skills are the `technologies` and `competencies` recorded on any KB achievement. The LLM chooses, orders and groups them; code then checks each name against its cited achievements.
+Eligible skills are the `technologies` and `competencies` recorded on any KB achievement. The LLM chooses, orders and groups them; code rejects unknown names and attaches the achievement IDs. Render mode checks each name against its cited achievements.
 
 ## Static Data Loader contract
 
@@ -92,7 +95,7 @@ Eligible skills are the `technologies` and `competencies` recorded on any KB ach
 
 Stage 8 escapes source strings for LaTeX and applies deterministic formatting only; it reports `RENDER_FAILED`. Stage 9 compiles with Tectonic under a time limit, captures logs, and checks that the PDF opens and its page count is within `max_pages`.
 
-- `COMPILATION_FAILED`: no usable PDF was produced.
+- `COMPILATION_FAILED`: no usable PDF was produced, or the font lacks a character used in the text.
 - `LAYOUT_CONSTRAINT_VIOLATION`: the PDF exceeds the page limit. It is still returned, but the run is marked failed.
 
 Content is never dropped or rewritten automatically to fit.
@@ -110,3 +113,5 @@ A tailoring run saves its `GeneratedContent` as an editable file. The user can c
 ## Run report
 
 Every run returns a `RunResult`. When a document was assembled, the CLI also writes a review report showing each bullet, summary and headline beside the text of its cited achievements, so the user can check the wording.
+
+**Number warning:** code compares each number written in digits in a bullet, summary or headline with its cited achievements, ignoring thousands separators and treating number words up to twelve as digits. The calculated years of experience are also accepted in the summary. A number without a source is added to `RunResult.warnings` and marked in the review report; it never fails the run. The check also runs in render mode.

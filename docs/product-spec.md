@@ -70,7 +70,7 @@ The first version covers the full path from JD to PDF through a CLI, with these 
 - A JD is a source of requirements, not a source of candidate facts.
 - A display title must be selected from an approved title list.
 - Exact canonical values must survive assembly and rendering, except for explicitly defined display formatting (e.g. date labels, LaTeX escaping).
-- Unsupported claims are forbidden in prompts and measured offline. At runtime, code checks only that cited achievements exist, so the user should review the wording before sending.
+- Unsupported claims are forbidden in prompts and measured offline. At runtime, code checks that cited achievements exist and warns about numbers missing from them, so the user should review the wording before sending.
 - Missing referenced static-record IDs and duplicate/conflicting records fail validation instead of being silently substituted.
 - Template sections and order must follow the configured policy; disabled sections may not leak into output.
 
@@ -85,11 +85,6 @@ The first version covers the full path from JD to PDF through a CLI, with these 
 - Fit analysis retains unsupported requirements even if corresponding skills are omitted from resume.
 
 ## Open questions
-
-To settle in `/speckit.plan`:
-
-- Which LLM provider and models are used?
-- How are KB files laid out on disk?
 
 Outside the MVP:
 

@@ -11,14 +11,14 @@ The v0.2 documents disagreed on who selects experiences, and required that no un
 
 1. **Scope:** the MVP runs end to end, from JD to PDF, through a CLI. It has no embeddings or index: every achievement goes to ranking. Hybrid retrieval, MCP and the evaluation runner come later.
 2. **Experiences:** every KB experience appears with at least one bullet. A job with no usable evidence for the JD gets one concise bullet on its overall achievements.
-3. **Grounding:** at runtime, code checks that cited achievement IDs exist and belong to the right experience. It does not check the prose for unsupported numbers, technologies or scope.
+3. **Grounding:** at runtime, code checks that cited achievement IDs exist and belong to the right experience. It does not block prose with unsupported numbers, technologies or scope. Numbers absent from the cited achievements produce a warning only.
 4. **Knowledge base:** the MVP defines the format and is built and tested with a synthetic profile.
 
 ## Alternatives considered
 
 - **Omit jobs without relevant evidence:** saves space but leaves gaps in the timeline.
 - **Show such jobs without bullets:** keeps the timeline but leaves empty entries.
-- **Check numbers and technologies in code:** catches invented metrics, but adds matching rules to maintain.
+- **Fail the run on unsupported numbers or technologies:** stricter, but adds matching rules to maintain and could block valid resumes. A number warning was added after testing produced an invented metric.
 - **LLM judge:** catches subtler overstatement, but adds cost, latency and variable results.
 
 ## Consequences

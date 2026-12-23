@@ -82,8 +82,6 @@ class Achievement(StrictModel):
     result: str | None = None
     technologies: list[str] = Field(default_factory=list)
     competencies: list[str] = Field(default_factory=list)
-    evidence_notes: list[str] = Field(default_factory=list)
-    limitations: list[str] = Field(default_factory=list)  # what must not be claimed
 
 class CareerProfile(StrictModel):
     schema_version: str
@@ -137,9 +135,17 @@ class BulletBudget(StrictModel):
     max_total: int = Field(default=14, ge=1)
     max_per_experience: int = Field(default=5, ge=1)
 
+class LlmConfig(StrictModel):
+    # The API key comes only from the LITELLM_API_KEY environment variable.
+    base_url: str = 'http://localhost:4000/v1'
+    model: str = 'GPT-OSS-20B'
+    max_concurrency: int = Field(default=1, ge=1)
+    timeout_seconds: int = Field(default=90, ge=1)
+
 class RunConfig(StrictModel):
     knowledge_base: KnowledgeBaseConfig
     rendering: RenderingConfig
+    llm: LlmConfig = Field(default_factory=LlmConfig)
     language: Literal['en'] = 'en'
     bullets: BulletBudget = Field(default_factory=BulletBudget)
     sections: SectionPolicies = Field(default_factory=SectionPolicies)
@@ -156,6 +162,12 @@ class RequirementCategory(str, Enum):
     MUST_HAVE = 'must_have'
     RESPONSIBILITY = 'responsibility'
     NICE_TO_HAVE = 'nice_to_have'
+
+class Importance(str, Enum):  # label chosen by the LLM; code sets priority
+    CRITICAL = 'critical'
+    HIGH = 'high'
+    MEDIUM = 'medium'
+    LOW = 'low'
 
 class JobRequirement(StrictModel):
     id: str
@@ -337,6 +349,9 @@ knowledge_base:
 rendering:
   template: classic
   max_pages: 1
+llm:
+  base_url: http://localhost:4000/v1
+  model: GPT-OSS-20B
 sections:
   contact: { enabled: true }
   education:
@@ -363,7 +378,7 @@ sections:
 4. `official_title` is one of `allowed_titles`.
 5. No end date precedes its start date.
 
-The KB's on-disk file layout will be settled in `/speckit.plan`.
+The on-disk layout is defined in the [knowledge base contract](../specs/001-tailor-resume/contracts/knowledge-base.md).
 
 ## Assembly invariants
 
@@ -377,7 +392,7 @@ The KB's on-disk file layout will be settled in `/speckit.plan`.
 8. Rendering may escape LaTeX and format dates/citations but may not change the meaning or value of facts.
 9. KB snapshot and template version are recorded in the run metadata.
 
-**What these do not guarantee:** the checks prove that cited achievements exist, not that the prose matches them. Unsupported numbers, technologies or scope are prevented by prompt rules and measured offline. See [ADR-003](decisions/003-mvp-scope-and-grounding.md).
+**What these do not guarantee:** the checks prove that cited achievements exist, not that the prose matches them. Prompt rules discourage unsupported numbers, technologies and scope, and offline evaluation measures them. Unsupported numbers also produce a warning. See [ADR-003](decisions/003-mvp-scope-and-grounding.md).
 
 ## Data source boundaries
 

@@ -70,6 +70,7 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 4. **Given** any generated bullet, summary or headline, **When** the user opens the review report, **Then** they see its text beside its source achievements.
 5. **Given** the language model remains unavailable or returns unusable output after retries, **When** the run ends, **Then** the user sees which step failed and no resume is presented as complete.
 6. **Given** a finished run with a badly worded bullet, **When** the user edits the saved text and rebuilds, **Then** they receive a new PDF and review report with their wording, all other text unchanged, and no language model used.
+7. **Given** a bullet containing a number absent from its cited achievements, **When** the resume is produced, **Then** the run still succeeds, with a warning that names the bullet and the number.
 
 ### Edge Cases
 
@@ -106,7 +107,7 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - **FR-009**: System MUST include every job, each with at least one bullet.
 - **FR-010**: System MUST select achievements by a documented, repeatable rule based on requirement priority and match strength, within a configurable bullet limit.
 - **FR-011**: System MUST write one concise bullet on a job's overall achievements when that job has no direct or transferable evidence.
-- **FR-012**: System MUST word transferable experience as what was actually done, not as the job's requirement.
+- **FR-012**: System MUST write bullets that emphasize what matters for the job and MAY draw explicit parallels between related experience and a requirement. It MUST NOT present the requirement itself as something the user did.
 - **FR-013**: System MUST use only job titles that the user approved for that job.
 - **FR-014**: System MUST include only skills recorded on the achievements cited for them.
 - **FR-015**: System MUST generate a headline and summary that cite supporting achievements.
@@ -130,12 +131,13 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - **FR-027**: System MUST record the career data version, template version and language model used in each run.
 - **FR-028**: Users MUST be able to produce a resume from prepared content without using a language model.
 - **FR-029**: System MUST save the generated resume content of each run in an editable form that can be used as prepared content under FR-028, with the same checks applied.
+- **FR-030**: System MUST warn about any number in a bullet, summary or headline that does not appear in its cited achievements, and mark it in the review report. The warning MUST NOT fail the run.
 
 ### Key Entities
 
 - **Career profile**: the user's contact details, jobs, achievements, education and publications.
 - **Job (experience)**: an employer, dates, location, official title and approved display titles. It has one or more achievements.
-- **Achievement**: something the user did in one job: context, action, result, technologies, competencies, and limits on what may be claimed.
+- **Achievement**: something the user did in one job: context, action, result, technologies and competencies.
 - **Job requirement**: one distinct need stated in a job description, with category and priority.
 - **Evidence match**: a link between a requirement and an achievement, with its type, relevance and rationale.
 - **Fit report**: all requirements, their matches and one verdict each.
@@ -163,7 +165,7 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - Job descriptions are provided as plain English text. Resumes are in English.
 - Real career data does not exist in the required format yet. Development uses a synthetic profile, and converting real data is separate work.
 - One resume template is enough for this feature.
-- Automatic checks cover citations, titles and skills, but not whether the wording is accurate. The user reviews each resume before sending it.
+- Automatic checks cover citations, titles and skills, and warn about unsupported numbers. They do not establish whether the wording is accurate. The user reviews each resume before sending it.
 - An internet connection and access to a language model are available for User Stories 2 and 3.
 
 **Out of scope**: search indexes, assistant integration, a web interface, an automated evaluation runner, automatic claim checking, automatic shortening, certifications, spoken languages, and importing existing resumes.

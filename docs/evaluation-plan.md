@@ -35,6 +35,9 @@
 15. **Repeatable selection:** The same fit report and budget always produce the same bullet plans.
 16. **Edited content:** Re-rendering an edited content file makes no LLM request, changes only the edited text and repeats all assembly checks.
 17. **Contact privacy:** No contact value appears in any LLM request.
+18. **Missing result:** For an achievement without a result, the writing request says that none is recorded.
+19. **Number warning:** A number absent from the cited achievements gives a warning and a review mark, and the run succeeds. "3" matches "three", and "2,000" matches "2000".
+20. **Missing characters:** A character the font lacks raises `COMPILATION_FAILED`.
 
 ## Evaluation fixtures
 
@@ -52,4 +55,4 @@ Use three contrasting JDs (Python Backend, Multi-Agent AI, ML Platform), a small
 
 ## Quality gates
 
-Runtime checks reject generated outputs with invalid achievement IDs. Unsupported claims are not detected at runtime; they are counted in offline evaluation and manual review, where any occurrence fails the evaluated output. Do not accept assembled output with missing mandatory contact data, missing/extra selected records, changed canonical values, invalid titles or unsupported template sections. Report PDF layout overflow; do not silently omit facts to satisfy the page limit.
+Runtime checks reject generated outputs with invalid achievement IDs. Apart from the number warning, unsupported claims are not detected at runtime; they are counted in offline evaluation and manual review, where any occurrence fails the evaluated output. Do not accept assembled output with missing mandatory contact data, missing/extra selected records, changed canonical values, invalid titles or unsupported template sections. Report PDF layout overflow; do not silently omit facts to satisfy the page limit.

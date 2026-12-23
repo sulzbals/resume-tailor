@@ -56,7 +56,8 @@ The MVP exposes only the CLI. MCP and the evaluation runner are later additions.
 - Domain schemas do not depend on MCP, LangGraph or LaTeX.
 - Repository adapter is read-only during tailoring.
 - Static loader, achievement selector and assembler cannot call an LLM.
-- Contact details are never sent to the LLM. JD text and achievement records are, so the provider choice is a privacy decision.
+- Contact details are never sent to the LLM. JD text and achievement records are, so the provider choice is a privacy decision. All calls go through one adapter to the user's LiteLLM proxy.
+- Writing stages receive the matched job requirements and may draw parallels to them ([ADR-004](decisions/004-llm-access-and-job-aware-writing.md)).
 - Generated skills cannot promote an unsupported JD technology to a verified personal skill.
 - Renderers never select career facts; selections are resolved before rendering.
 - Derived embeddings, `.tex`, PDFs and diagnostics are not the knowledge base.
