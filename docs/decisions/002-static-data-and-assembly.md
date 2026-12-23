@@ -1,11 +1,11 @@
 # ADR-002: Separate canonical data loading and deterministic resume assembly
 
-**Status:** Proposed  
+**Status:** Accepted  
 **Date:** 2026-12-21
 
 ## Context
 
-Not every resume field requires generation. Contact details, academic credentials, publication metadata and employment dates are authoritative facts in the external career KB. An LLM should not paraphrase these fields. Some records still need to be included or omitted for a target template and page budget.
+Not every resume field requires generation. Contact details, academic credentials, publication metadata and employment dates are authoritative facts in the external career KB. An LLM should not paraphrase these fields. Some education and publication records still need to be included or omitted for a target template.
 
 ## Decision
 
@@ -25,7 +25,7 @@ Not every resume field requires generation. Contact details, academic credential
 
 - More data models and validation boundaries.
 - Canonical data is not copied into prompts solely to render static fields.
-- A change to education inclusion policy does not require rerunning LLM writing stages, assuming no other dependencies change.
+- A change to education inclusion policy does not logically require rerunning LLM writing stages, although v1 does not persist intermediate results to exploit this.
 - Templates receive the same complete renderer-ready document, enabling later PDF, HTML or DOCX renderers.
 - Missing IDs and conflicting canonical data fail visibly.
 

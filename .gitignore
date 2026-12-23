@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Derived artifacts
+.cache/
+/output/
+*.pdf
+*.aux
+*.log
+
+# Real career data lives outside this repository
+/career-knowledge-base/
+
+.DS_Store

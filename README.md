@@ -1,19 +1,20 @@
-# Resume Tailor — Design Documentation (Draft v0.2)
+# Resume Tailor — Design Documentation (Draft v0.3)
 
-A LangGraph-based, evidence-grounded resume-tailoring engine. It takes a job description, analyzes requirements, retrieves and ranks achievements from an **external** career knowledge base, produces JD-specific content, **assembles it with canonical static profile facts**, then deterministically renders LaTeX and compiles PDF.
+A LangGraph-based, evidence-grounded resume-tailoring engine. It takes a job description, analyzes requirements, ranks achievements from an **external** career knowledge base, produces JD-specific content, **assembles it with canonical static profile facts**, then deterministically renders LaTeX and compiles PDF.
 
 ## Documentation
 
 | Document | Scope |
 |---|---|
-| [Product specification](docs/product-spec.md) | Goals, v1 scope, static/generated content, policies and success criteria |
+| [Product specification](docs/product-spec.md) | Goals, MVP and v1 scope, static/generated content, policies and success criteria |
 | [Architecture](docs/architecture.md) | Two input paths, components and dependency boundaries |
-| [Domain model](docs/domain-model.md) | Structured source data, selections, assembled `ResumeDocument` and invariants |
+| [Domain model](docs/domain-model.md) | Structured source data, run configuration, assembled `ResumeDocument`, error codes and invariants |
 | [Workflow](docs/workflow.md) | Nine original logical stages plus static loading and assembly operations |
 | [Stage contracts](docs/stage-contracts.md) | Inputs, outputs and invariants for every operation |
 | [Evaluation plan](docs/evaluation-plan.md) | Retrieval, grounding, deterministic selection, assembly and PDF checks |
 | [ADR-001](docs/decisions/001-evidence-first-architecture.md) | Why evidence matching precedes wording |
 | [ADR-002](docs/decisions/002-static-data-and-assembly.md) | Why canonical facts are loaded and assembled deterministically |
+| [ADR-003](docs/decisions/003-mvp-scope-and-grounding.md) | MVP scope, experience inclusion and the limits of grounding checks |
 
 ## Responsibility boundaries
 
@@ -27,10 +28,13 @@ A LangGraph-based, evidence-grounded resume-tailoring engine. It takes a job des
 | Class | Examples | Policy |
 |---|---|---|
 | Canonical fields | Name, contact, institutions, dates, publication metadata, employer | Copy from validated records; no LLM rewriting |
-| Selected canonical records | Which degrees/publications/experiences appear, selected title from allowed titles | Deterministic policy or explicit IDs; no invented records |
-| Generated content | Summary, headline, skills grouping, evidence-grounded bullets | LLM-assisted as appropriate, with provenance |
+| Selected canonical records | Which degrees/publications appear | Deterministic policy or explicit IDs; no invented records |
+| Constrained model choices | Display title, included skills | LLM picks from values in the KB; code validates the choice |
+| Generated content | Summary, headline, skills grouping, experience bullets | LLM-written, citing achievement IDs |
 
-An experience **entry** is mixed content: employer and dates are canonical; an allowed display title is selected; its bullets are generated from achievements.
+An experience **entry** is mixed content: employer and dates are canonical; the display title is chosen from an allowed list; its bullets are generated from achievements. Every job in the knowledge base appears, with at least one bullet.
+
+**Review before sending:** the engine checks that generated text cites real achievements, not that the wording matches them. Each run produces a report showing generated text beside its sources.
 
 ## Local setup example
 
@@ -38,17 +42,15 @@ An experience **entry** is mixed content: employer and dates are canonical; an a
 knowledge_base:
   type: filesystem
   path: ../career-knowledge-base
-retrieval:
-  index_path: .cache/index
 rendering:
-  template: one-page-classic
+  template: classic
   max_pages: 1
-  sections:
-    contact: { enabled: true }
-    education: { enabled: true, selection: explicit_ids, ids: [edu-ufpr-bsc] }
-    publications: { enabled: false }
+sections:
+  contact: { enabled: true }
+  education: { enabled: true, mode: explicit_ids, ids: [edu-ufpr-bsc] }
+  publications: { enabled: false }
 ```
 
-**Change in v0.2:** After headline writing, a deterministic *Static Data Loader* loads canonical records and applies inclusion policies; a deterministic *Resume Assembler* combines static and generated sections into a validated `ResumeDocument`. The original stages 8–9 remain rendering and compilation.
+**Change in v0.3:** Resolves contradictions in v0.2 and defines the MVP. Achievement selection is now deterministic, every experience is always shown, all configuration uses one shape, and retrieval is a pass-through until an index is needed.
 
 The specifications are provisional contracts, not finished implementation code.

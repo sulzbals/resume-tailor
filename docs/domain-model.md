@@ -1,8 +1,8 @@
-# Domain Model and Data Contracts — v0.2
+# Domain Model and Data Contracts — v0.3
 
 ## Principles
 
-The application owns versioned schemas; actual career records reside in an external knowledge-base repository. Every record has a stable ID. **Canonical fields and generated prose are modeled separately.** The assembler combines them without model-generated modifications to immutable facts.
+The application owns versioned schemas; actual career records reside in an external knowledge base (KB). Every record has a stable ID. **Canonical fields and generated prose are modeled separately.** The assembler combines them without model-generated modifications to immutable facts.
 
 ## Entity relationships
 
@@ -11,30 +11,34 @@ erDiagram
     PROFILE ||--o{ EDUCATION : has
     PROFILE ||--o{ PUBLICATION : has
     PROFILE ||--o{ EXPERIENCE : has
-    EXPERIENCE ||--o{ ACHIEVEMENT : contains
+    EXPERIENCE ||--|{ ACHIEVEMENT : contains
     JOB_REQUIREMENT ||--o{ EVIDENCE_MATCH : matched_by
+    JOB_REQUIREMENT ||--|| REQUIREMENT_COVERAGE : summarized_by
     ACHIEVEMENT ||--o{ EVIDENCE_MATCH : supports
     RESUME_DOCUMENT ||--o{ RESUME_EXPERIENCE : includes
-    RESUME_EXPERIENCE ||--o{ RESUME_BULLET : contains
+    RESUME_EXPERIENCE ||--|{ RESUME_BULLET : contains
     ACHIEVEMENT ||--o{ RESUME_BULLET : grounds
 ```
 
 ## Illustrative Pydantic contracts
 
-These are proposed structures, not executable production models. Dates are represented as `YYYY-MM`; the implementation should validate their format and chronology.
+These are proposed structures, not production models. Cross-record rules that types cannot express are listed under [KB validation](#kb-validation) and [Assembly invariants](#assembly-invariants).
 
 ```python
+from datetime import datetime
 from enum import Enum
-from pydantic import BaseModel, Field
+from typing import Annotated, Literal
 
-class EvidenceType(str, Enum):
-    DIRECT = 'direct'
-    TRANSFERABLE = 'transferable'
-    UNVERIFIED = 'unverified'
-    MISSING = 'missing'
+from pydantic import BaseModel, ConfigDict, Field
 
-# Canonical, external KB
-class ContactInfo(BaseModel):
+YearMonth = Annotated[str, Field(pattern=r'^\d{4}-(0[1-9]|1[0-2])$')]
+AchievementIds = Annotated[list[str], Field(min_length=1)]
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+# --- Canonical records, from the external KB ---
+class ContactInfo(StrictModel):
     full_name: str
     email: str
     location: str
@@ -43,16 +47,16 @@ class ContactInfo(BaseModel):
     github: str | None = None
     website: str | None = None
 
-class Education(BaseModel):
+class Education(StrictModel):
     id: str
     institution: str
     degree: str
     field: str | None = None
-    start_date: str | None = None
-    end_date: str | None = None
+    start_date: YearMonth | None = None
+    end_date: YearMonth | None = None
     location: str | None = None
 
-class Publication(BaseModel):
+class Publication(StrictModel):
     id: str
     title: str
     year: int
@@ -60,111 +64,279 @@ class Publication(BaseModel):
     venue: str | None = None
     doi: str | None = None
 
-class Experience(BaseModel):
+class Experience(StrictModel):
     id: str
     employer: str
-    start_date: str
-    end_date: str | None = None
+    start_date: YearMonth
+    end_date: YearMonth | None = None  # None means current
     location: str | None = None
     official_title: str
-    allowed_titles: list[str]
+    allowed_titles: list[str] = Field(min_length=1)  # includes official_title
 
-class Achievement(BaseModel):
+class Achievement(StrictModel):
     id: str
     experience_id: str
-    project_id: str | None = None
+    project_id: str | None = None  # informational label; no Project entity in v1
     context: str
     action: str
     result: str | None = None
     technologies: list[str] = Field(default_factory=list)
     competencies: list[str] = Field(default_factory=list)
     evidence_notes: list[str] = Field(default_factory=list)
-    limitations: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)  # what must not be claimed
 
-class CareerProfile(BaseModel):
+class CareerProfile(StrictModel):
+    schema_version: str
     contact: ContactInfo
     experiences: list[Experience]
-    achievements: list[Achievement]
-    education: list[Education]
-    publications: list[Publication]
+    achievements: list[Achievement]  # most significant first within each job
+    education: list[Education] = Field(default_factory=list)
+    publications: list[Publication] = Field(default_factory=list)
 
-# JD-to-evidence processing
-class JobRequirement(BaseModel):
+# --- Run configuration, separate from canonical facts ---
+class SelectionMode(str, Enum):
+    ALL = 'all'
+    EXPLICIT_IDS = 'explicit_ids'
+    MOST_RECENT = 'most_recent'
+
+class SectionToggle(StrictModel):
+    enabled: bool = True
+
+class RecordSelection(StrictModel):
+    enabled: bool = True
+    mode: SelectionMode = SelectionMode.ALL
+    ids: list[str] = Field(default_factory=list)  # explicit_ids only
+    max_items: int | None = Field(default=None, ge=1)  # most_recent only
+
+class SectionPolicies(StrictModel):
+    # Experiences are not configurable: every KB experience is always shown.
+    contact: SectionToggle = Field(default_factory=SectionToggle)
+    education: RecordSelection = Field(default_factory=RecordSelection)
+    publications: RecordSelection = Field(
+        default_factory=lambda: RecordSelection(enabled=False)
+    )
+
+class SectionName(str, Enum):
+    CONTACT = 'contact'
+    HEADLINE = 'headline'
+    SUMMARY = 'summary'
+    SKILLS = 'skills'
+    EXPERIENCES = 'experiences'
+    EDUCATION = 'education'
+    PUBLICATIONS = 'publications'
+
+class KnowledgeBaseConfig(StrictModel):
+    type: Literal['filesystem'] = 'filesystem'
+    path: str
+
+class RenderingConfig(StrictModel):
+    template: str
+    max_pages: int = Field(default=1, ge=1, le=2)
+
+class BulletBudget(StrictModel):
+    max_total: int = Field(default=14, ge=1)
+    max_per_experience: int = Field(default=5, ge=1)
+
+class RunConfig(StrictModel):
+    knowledge_base: KnowledgeBaseConfig
+    rendering: RenderingConfig
+    language: Literal['en'] = 'en'
+    bullets: BulletBudget = Field(default_factory=BulletBudget)
+    sections: SectionPolicies = Field(default_factory=SectionPolicies)
+    section_order: list[SectionName] = Field(
+        default_factory=lambda: list(SectionName)
+    )
+
+class RunRequest(StrictModel):
+    job_description: str  # raw, untrusted text
+    config: RunConfig
+
+# --- JD-to-evidence processing ---
+class RequirementCategory(str, Enum):
+    MUST_HAVE = 'must_have'
+    RESPONSIBILITY = 'responsibility'
+    NICE_TO_HAVE = 'nice_to_have'
+
+class JobRequirement(StrictModel):
     id: str
     description: str
-    category: str  # must_have, responsibility, nice_to_have
-    priority: int = Field(ge=1, le=5)
+    category: RequirementCategory
+    priority: int = Field(ge=1, le=5)  # 5 is most important
     technologies: list[str] = Field(default_factory=list)
-    expected_depth: str | None = None
+    expected_depth: str | None = None  # as worded in the JD
 
-class EvidenceMatch(BaseModel):
+class EvidenceType(str, Enum):
+    DIRECT = 'direct'
+    TRANSFERABLE = 'transferable'
+    UNVERIFIED = 'unverified'
+
+class EvidenceMatch(StrictModel):  # irrelevant pairs produce no match
     requirement_id: str
     achievement_id: str
     evidence_type: EvidenceType
     relevance_score: float = Field(ge=0, le=1)
     rationale: str
 
-# Resume selection config, separate from canonical facts
-class RecordSelection(BaseModel):
-    enabled: bool = True
-    mode: str = 'all'  # all, explicit_ids, most_recent
-    ids: list[str] = Field(default_factory=list)
-    max_items: int | None = None
+class CoverageVerdict(str, Enum):
+    DIRECT = 'direct'
+    TRANSFERABLE = 'transferable'
+    UNVERIFIED = 'unverified'
+    MISSING = 'missing'
 
-class ResumeSelectionPolicy(BaseModel):
-    contact_enabled: bool = True
-    experiences: RecordSelection = Field(default_factory=RecordSelection)
-    education: RecordSelection = Field(default_factory=RecordSelection)
-    publications: RecordSelection = Field(
-        default_factory=lambda: RecordSelection(enabled=False)
-    )
-    section_order: list[str] = Field(default_factory=lambda: [
-        'contact', 'headline', 'summary', 'skills',
-        'experiences', 'education', 'publications'
-    ])
+class RequirementCoverage(StrictModel):
+    requirement_id: str
+    verdict: CoverageVerdict  # strongest evidence type found
+    achievement_ids: list[str] = Field(default_factory=list)
 
-# Dynamic content
-class ResumeBullet(BaseModel):
-    text: str
+class FitReport(StrictModel):
+    requirements: list[JobRequirement]
+    matches: list[EvidenceMatch]
+    coverage: list[RequirementCoverage]  # exactly one per requirement
+
+# --- Achievement selection (deterministic) ---
+class BulletKind(str, Enum):
+    TARGETED = 'targeted'
+    OVERALL = 'overall'
+
+class BulletPlan(StrictModel):
+    experience_id: str
+    kind: BulletKind
     primary_achievement_id: str
     supporting_achievement_ids: list[str] = Field(default_factory=list)
 
-class GeneratedExperienceContent(BaseModel):
+# --- Generated content ---
+class ResumeBullet(StrictModel):
+    text: str
+    kind: BulletKind
+    primary_achievement_id: str
+    supporting_achievement_ids: list[str] = Field(default_factory=list)
+
+class GroundedText(StrictModel):
+    text: str
+    achievement_ids: AchievementIds
+
+class Skill(StrictModel):
+    name: str
+    achievement_ids: AchievementIds
+
+class SkillGroup(StrictModel):
+    name: str
+    skills: list[Skill] = Field(min_length=1)
+
+class GeneratedExperienceContent(StrictModel):
     experience_id: str
     displayed_title: str
-    bullets: list[ResumeBullet]
+    bullets: list[ResumeBullet] = Field(min_length=1)
 
-class GeneratedContent(BaseModel):
-    headline: str
-    summary: str
-    skill_groups: dict[str, list[str]]
+class GeneratedContent(StrictModel):  # also the format of an edited content file
+    kb_snapshot_id: str | None = None  # snapshot it was generated from
+    headline: GroundedText
+    summary: GroundedText
+    skill_groups: list[SkillGroup]
     experiences: list[GeneratedExperienceContent]
 
-# Assembled, renderer-ready document. Canonical data is copied, not rewritten.
-class ResumeExperience(BaseModel):
+# --- Static path output ---
+class SelectedCanonicalData(StrictModel):
+    kb_snapshot_id: str
+    contact: ContactInfo | None
+    experiences: list[Experience]
+    education: list[Education]
+    publications: list[Publication]
+    # achievement ID -> experience ID, for checking references at assembly
+    achievement_index: dict[str, str]
+
+# --- Assembled, renderer-ready document ---
+class ResumeExperience(StrictModel):
     experience_id: str
     employer: str
     location: str | None = None
-    start_date: str
-    end_date: str | None = None
+    start_date: YearMonth
+    end_date: YearMonth | None = None
     displayed_title: str
-    bullets: list[ResumeBullet]
+    bullets: list[ResumeBullet] = Field(min_length=1)
 
-class ResumeDocument(BaseModel):
+class ResumeDocument(StrictModel):
+    schema_version: str
     template_id: str
+    template_version: str
+    language: Literal['en']
     contact: ContactInfo | None
-    headline: str
-    summary: str
-    skill_groups: dict[str, list[str]]
+    headline: GroundedText
+    summary: GroundedText
+    skill_groups: list[SkillGroup]
     experiences: list[ResumeExperience]
     education: list[Education]
     publications: list[Publication]
-    section_order: list[str]
+    section_order: list[SectionName]  # rendered sections only
+
+# --- Run outcome ---
+class ErrorCode(str, Enum):
+    # Input and KB
+    INVALID_JOB_DESCRIPTION = 'INVALID_JOB_DESCRIPTION'
+    INVALID_CONTENT_FILE = 'INVALID_CONTENT_FILE'
+    INVALID_POLICY = 'INVALID_POLICY'
+    INCOMPATIBLE_SCHEMA = 'INCOMPATIBLE_SCHEMA'
+    INVALID_RECORD = 'INVALID_RECORD'
+    MISSING_REQUIRED_CONTACT = 'MISSING_REQUIRED_CONTACT'
+    DUPLICATE_RECORD_ID = 'DUPLICATE_RECORD_ID'
+    UNKNOWN_RECORD_ID = 'UNKNOWN_RECORD_ID'
+    EXPERIENCE_WITHOUT_ACHIEVEMENTS = 'EXPERIENCE_WITHOUT_ACHIEVEMENTS'
+    UNSUPPORTED_TEMPLATE_SECTION = 'UNSUPPORTED_TEMPLATE_SECTION'
+    # LLM stages
+    LLM_REQUEST_FAILED = 'LLM_REQUEST_FAILED'
+    LLM_OUTPUT_INVALID = 'LLM_OUTPUT_INVALID'
+    # Selection and assembly
+    BULLET_BUDGET_TOO_SMALL = 'BULLET_BUDGET_TOO_SMALL'
+    MISSING_GENERATED_SECTION = 'MISSING_GENERATED_SECTION'
+    UNSELECTED_RECORD_INCLUDED = 'UNSELECTED_RECORD_INCLUDED'
+    INVALID_DISPLAY_TITLE = 'INVALID_DISPLAY_TITLE'
+    INVALID_EVIDENCE_REFERENCE = 'INVALID_EVIDENCE_REFERENCE'
+    UNSUPPORTED_SKILL = 'UNSUPPORTED_SKILL'
+    # Rendering and compilation
+    RENDER_FAILED = 'RENDER_FAILED'
+    COMPILATION_FAILED = 'COMPILATION_FAILED'
+    LAYOUT_CONSTRAINT_VIOLATION = 'LAYOUT_CONSTRAINT_VIOLATION'
+
+class RunError(StrictModel):
+    code: ErrorCode
+    stage: str
+    message: str
+    record_ids: list[str] = Field(default_factory=list)
+
+class RunMetadata(StrictModel):
+    run_id: str
+    started_at: datetime
+    kb_snapshot_id: str  # content hash of the KB files
+    kb_commit: str | None = None  # if the KB is a git repository
+    kb_schema_version: str
+    template_id: str
+    template_version: str
+    model_id: str | None = None
+
+class RunResult(StrictModel):
+    status: Literal['succeeded', 'failed']
+    metadata: RunMetadata | None = None  # None if the KB could not be loaded
+    fit_report: FitReport | None = None
+    document: ResumeDocument | None = None
+    content_path: str | None = None  # saved GeneratedContent, editable
+    tex_path: str | None = None
+    pdf_path: str | None = None  # also set when only a layout check failed
+    page_count: int | None = None
+    warnings: list[str] = Field(default_factory=list)
+    errors: list[RunError] = Field(default_factory=list)
 ```
 
-## Selection policy examples
+## Configuration example
+
+Section policies live under the top-level `sections` key, in this one shape everywhere:
 
 ```yaml
+knowledge_base:
+  type: filesystem
+  path: ../career-knowledge-base
+rendering:
+  template: classic
+  max_pages: 1
 sections:
   contact: { enabled: true }
   education:
@@ -174,20 +346,39 @@ sections:
   publications: { enabled: false }
 ```
 
-Selection must be deterministic. An `explicit_ids` policy fails if any ID is missing; `most_recent` requires stable tie-breaking by ID and a defined date rule. An enabled section with zero entries can be explicitly omitted or rendered empty according to template configuration; choose and document one behavior per template.
+## Selection rules
+
+- Selection is deterministic and applies to education and publications only.
+- `all` keeps KB order. `explicit_ids` uses the listed order and fails on an unknown or repeated ID.
+- `most_recent` applies `max_items` after sorting. Education sorts by end date, newest first: ongoing degrees (start date, no end date) come first and undated ones last. Publications sort by year, newest first. Ties are broken by ID, ascending.
+- `ids` with a mode other than `explicit_ids`, `explicit_ids` without `ids`, or `max_items` with a mode other than `most_recent` is an `INVALID_POLICY` error.
+- An enabled section with no records is omitted with a warning.
+- Every experience is shown, current jobs first, then by end date and start date, newest first, with ties broken by ID.
+
+## KB validation
+
+1. Contact has a non-empty full name, email and location, even if the contact section is disabled.
+2. IDs are unique within each record type.
+3. Every achievement belongs to an existing experience, and every experience has at least one achievement. Otherwise no grounded bullet could be written for it.
+4. `official_title` is one of `allowed_titles`.
+5. No end date precedes its start date.
+
+The KB's on-disk file layout will be settled in `/speckit.plan`.
 
 ## Assembly invariants
 
-1. All generated bullets resolve to canonical achievements; all `experience_id` values resolve to experiences.
-2. Employer, dates and location are copied from canonical experiences; `displayed_title` is in `allowed_titles`.
-3. The contact block comes from `CareerProfile.contact`, not the JD or LLM.
-4. Every education and publication item resolves to the canonical record with the same ID, with all source fields intact before display formatting.
-5. Disabled sections do not appear in `ResumeDocument.section_order`; no unselected records may appear.
-6. Each selected static record appears once in the policy-defined order.
-7. Generated numeric/technology claims are supported by achievement evidence; no unsupported JD skills may be inserted.
+1. Every achievement ID cited by a bullet, skill, summary or headline exists in the KB. A bullet cites only achievements from its own experience.
+2. Every KB experience appears once, with at least one bullet.
+3. Employer, dates and location are copied from canonical experiences; `displayed_title` is in `allowed_titles`.
+4. The contact block comes from `CareerProfile.contact`, not the JD or LLM.
+5. Every education and publication item is an unmodified copy of the canonical record with the same ID.
+6. Disabled and empty sections are removed from `section_order`; no unselected records appear.
+7. Each selected static record appears once, in the policy-defined order.
 8. Rendering may escape LaTeX and format dates/citations but may not change the meaning or value of facts.
-9. External KB manifest and template version are recorded in the run metadata, enabling reproducibility.
+9. KB snapshot and template version are recorded in the run metadata.
+
+**What these do not guarantee:** the checks prove that cited achievements exist, not that the prose matches them. Unsupported numbers, technologies or scope are prevented by prompt rules and measured offline. See [ADR-003](decisions/003-mvp-scope-and-grounding.md).
 
 ## Data source boundaries
 
-The application validates external YAML/JSON against these schemas but does not commit real contact details, education, publications or achievements. Search indexes store derived embeddings and reference canonical IDs. Real evaluation labels live in an independent evaluation dataset repository.
+The application validates external YAML/JSON against these schemas but does not commit real contact details, education, publications or achievements. Real evaluation labels live in an independent evaluation dataset repository. Search indexes, once added after the MVP, store derived embeddings and reference canonical IDs.

@@ -1,6 +1,6 @@
 # ADR-001: Evidence-first resume tailoring
 
-**Status:** Proposed  
+**Status:** Accepted  
 **Date:** 2026-12-19
 
 ## Context

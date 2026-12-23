@@ -1,21 +1,24 @@
-# Workflow Specification — v0.2
+# Workflow Specification — v0.3
 
 ## Logical flow
 
-Preserve the original nine JD-tailoring stages, but add **two deterministic operations** before rendering: static-data loading and resume assembly. The loader may execute earlier/in parallel; assembly must wait for generated sections and selected canonical records.
+The nine original JD-tailoring stages are preserved, with stage 4 split into deterministic selection (4a) and LLM writing (4b). Deterministic KB loading, static-data loading and resume assembly surround them.
 
 ```mermaid
 flowchart TD
+    KB[("External Career KB")] --> Load["KB loading + validation"]
+    Load --> Snap["Immutable KB snapshot"]
     JD["Job Description"] --> S1["1. JD Decomposition"]
-    S1 --> S2["2. Achievement Retrieval (fan-out)"]
-    S2 --> S3["3. Achievement Ranking"]
-    S3 --> S4["4. Experience Selection + Writing"]
-    S4 --> S5["5. Skills Writing"]
+    Snap --> S1
+    S1 --> S2["2. Achievement Retrieval (MVP: all achievements)"]
+    S2 --> S3["3. Achievement Ranking (fan-out)"]
+    S3 --> S4a["4a. Achievement Selection (deterministic)"]
+    S4a --> S4b["4b. Experience Writing"]
+    S4b --> S5["5. Skills Writing"]
     S5 --> S6["6. Summary Writing"]
     S6 --> S7["7. Headline Writing"]
-    KB[("External Career KB")] --> S2
-    KB --> Loader["Static Data Loader (deterministic)"]
-    Config["Selection Policy + Template"] --> Loader
+    Snap --> Loader["Static Data Loader (deterministic)"]
+    Config["Run config + Template"] --> Loader
     Loader --> Assembly["Resume Assembly (deterministic)"]
     S7 --> Assembly
     Config --> Assembly
@@ -25,54 +28,57 @@ flowchart TD
 
 ## Stage boundaries
 
-- Stages **1–3** establish requirements, match quality and candidate evidence.
-- Stage **4** performs globally constrained achievement selection and writes experience bullets; the selected display title must be approved in canonical experience metadata.
-- Stages **5–7** generate grouped skills, summary and headline from the verified evidence portfolio.
-- **Static Data Loader** loads/copies contact, education, publications and canonical experience fields; applies explicit inclusion policies. It does not use the JD to invent, rewrite or infer static facts.
-- **Resume Assembly** joins generated sections with selected canonical facts, sets section order and validates a complete `ResumeDocument`. This is a deterministic operation.
-- Stage **8** renders the already assembled document as `.tex`; stage **9** compiles to PDF and checks constraints.
+- Stages **1–3** establish requirements, match quality and the fit report.
+- Stage **4a** selects achievements in code under a global bullet budget. Stage **4b** writes the bullets and picks an approved display title.
+- Stages **5–7** generate skills, summary and headline from the evidence.
+- The **Static Data Loader** copies contact, education, publications and canonical experience fields and applies the section policies. It never uses the JD.
+- **Resume Assembly** joins both paths and validates a complete `ResumeDocument`.
+- Stage **8** renders `.tex`; stage **9** compiles the PDF and checks constraints.
 
 ## Graph state (illustrative)
 
+Types are defined in the [domain model](domain-model.md).
+
 ```python
 class TailoringState(TypedDict, total=False):
-    job_description: str
-    kb_snapshot_id: str
-    constraints: dict
-    selection_policy: dict
-    requirements: list[dict]
-    candidate_matches: list[dict]
-    ranked_matches: list[dict]
-    fit_analysis: dict
-    selected_achievement_ids: list[str]
-    generated_content: dict
-    selected_canonical_data: dict
-    resume_document: dict
+    request: RunRequest
+    metadata: RunMetadata
+    profile: CareerProfile
+    requirements: list[JobRequirement]
+    candidate_ids: dict[str, list[str]]  # requirement ID -> achievement IDs
+    matches: Annotated[list[EvidenceMatch], operator.add]
+    fit_report: FitReport
+    bullet_plans: list[BulletPlan]
+    generated_content: GeneratedContent
+    selected_canonical_data: SelectedCanonicalData
+    resume_document: ResumeDocument
     tex_path: str
     pdf_path: str
-    compile_report: dict
-    errors: list[dict]
+    page_count: int
+    warnings: Annotated[list[str], operator.add]
+    errors: Annotated[list[RunError], operator.add]
 ```
-
-Actual implementation should use typed, versioned Pydantic models rather than unvalidated dictionaries.
 
 ## Concurrency
 
-- Retrieval fans out one worker per JD requirement (e.g. LangGraph `Send`) and uses reducers to aggregate results.
-- Static-data loading can run concurrently once a run-level immutable KB snapshot is selected.
-- The assembler runs only after both `generated_content` and `selected_canonical_data` are available. It must not observe different KB versions across branches.
+- Ranking fans out one worker per JD requirement (e.g. LangGraph `Send`), and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
+- Static-data loading may run concurrently once the KB snapshot is loaded.
+- Assembly runs only after both paths finish. Both must use the same snapshot.
 
 ## Selection behavior
 
-- `education: explicit_ids` renders the specified degrees in specified order, without paraphrasing.
-- `publications: disabled` excludes the section, even though canonical publications remain in the KB.
-- `experiences` are chosen via evidence selection and constraints; canonical employer/date fields remain unchanged.
-- Optional static records may be omitted to respect space constraints. This is a **record selection**, not rewriting of factual content.
+- **Experiences:** every KB experience appears with at least one bullet. Evidence decides which achievements are used, never which jobs are shown. A job without usable evidence gets one concise bullet on its overall achievements.
+- **Education and publications:** the configured policy decides. A disabled section is excluded even though its records remain in the KB.
+- Records are never omitted to save space. The user can shorten the resume by changing the policy or the bullet budget.
+
+## Correcting the output
+
+Each tailoring run saves its generated content. The user can edit it and re-render without the LLM; see [Run modes](stage-contracts.md#run-modes).
 
 ## Page budgets and failure
 
-Template-dependent line/section budgets may inform achievement selection, but the PDF compiler determines actual page count. If the assembled content overflows, return layout diagnostics; no silent fact dropping or automatic rewrite in v1.
+The bullet budget limits length, but only compilation determines the page count. If the content overflows, the PDF is returned with a layout error and the run is marked failed. A long job history may therefore need two pages.
 
 ## V1 assumptions
 
-No HITL, no automatic revision loop, immutable KB snapshot per run, structured LLM stage outputs, deterministic assembly and rendering.
+No HITL, no automatic revision loop, immutable KB snapshot per run, structured LLM outputs, deterministic selection, assembly and rendering.
