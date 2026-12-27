@@ -1,0 +1,32 @@
+id: exp-acme
+employer: Acme Logistics & Sons
+start_date: "2021-03"
+end_date: null
+location: Remote
+official_title: Software Engineer
+allowed_titles: [Software Engineer, Backend Engineer]
+achievements:
+  - id: ach-acme-orders
+    context: Order service for 40 warehouses
+    action: Rebuilt the order API as an asynchronous service
+    result: Cut p95 latency from 900 ms to 200 ms
+    technologies: [Python, FastAPI, PostgreSQL]
+    competencies: [API design]
+  - id: ach-acme-queue
+    context: Nightly stock updates that blocked the order database
+    action: Moved the updates from cron jobs to RabbitMQ workers
+    result: Stock levels refresh every five minutes instead of once a day
+    technologies: [Python, RabbitMQ, Docker]
+    competencies: [Event-driven systems]
+  - id: ach-acme-assistant
+    context: Support team answering repeated questions about shipments
+    action: Built a retrieval-based assistant over the internal help articles
+    result: Handles 30% of incoming questions without a handover
+    technologies: [Python, LangChain, PostgreSQL]
+    competencies: [LLM applications]
+  # Deliberately has no result
+  - id: ach-acme-oncall
+    context: Shared on-call rotation for three services
+    action: Led incident reviews and wrote the runbooks
+    technologies: [Grafana]
+    competencies: [Incident response, Mentoring]

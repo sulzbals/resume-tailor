@@ -1,0 +1,19 @@
+# Unrelated to software
+id: exp-cafe
+employer: Café Açúcar
+start_date: "2014-09"
+end_date: "2016-07"
+location: Porto, Portugal
+official_title: Shift Supervisor
+allowed_titles: [Shift Supervisor]
+achievements:
+  - id: ach-cafe-team
+    context: Café serving about 200 customers a day
+    action: Supervised a team of five and planned the weekly shifts
+    result: Kept every shift staffed during two summer seasons
+    competencies: [Team coordination]
+  - id: ach-cafe-stock
+    context: Weekly ordering of supplies
+    action: Introduced a simple stock list for perishable goods
+    result: Cut food waste by a quarter
+    competencies: [Inventory planning]

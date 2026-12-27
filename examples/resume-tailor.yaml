@@ -1,0 +1,17 @@
+# Synthetic example. Paths are relative to this file.
+knowledge_base:
+  type: filesystem
+  path: knowledge-base
+rendering:
+  template: classic
+  max_pages: 1
+llm:
+  base_url: http://localhost:4000/v1
+  model: GPT-OSS-20B
+sections:
+  contact: { enabled: true }
+  education:
+    enabled: true
+    mode: explicit_ids
+    ids: [edu-example-bsc]
+  publications: { enabled: false }

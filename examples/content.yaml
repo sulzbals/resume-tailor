@@ -1,0 +1,61 @@
+# Hand-written content for the synthetic profile. No LLM is needed to render it.
+headline:
+  text: Backend engineer focused on Python services and data pipelines
+  achievement_ids: [ach-acme-orders, ach-globex-pipeline]
+summary:
+  text: >-
+    Builds and tunes Python services backed by PostgreSQL. Recent work includes an
+    asynchronous order API for 40 warehouses and a support assistant that handles 30%
+    of incoming questions.
+  achievement_ids: [ach-acme-orders, ach-acme-assistant]
+skill_groups:
+  - name: Backend
+    skills:
+      - { name: Python, achievement_ids: [ach-acme-orders, ach-globex-pipeline] }
+      - { name: FastAPI, achievement_ids: [ach-acme-orders] }
+      - { name: PostgreSQL, achievement_ids: [ach-acme-orders] }
+      - { name: RabbitMQ, achievement_ids: [ach-acme-queue] }
+      - { name: "C#", achievement_ids: [ach-initech-invoices] }
+  - name: Data & infrastructure
+    skills:
+      - { name: Airflow, achievement_ids: [ach-globex-pipeline] }
+      - { name: Docker, achievement_ids: [ach-acme-queue] }
+      - { name: Terraform, achievement_ids: [ach-globex-terraform] }
+experiences:
+  - experience_id: exp-acme
+    displayed_title: Backend Engineer
+    bullets:
+      - text: Rebuilt the order API for 40 warehouses as an asynchronous service, cutting p95 latency from 900 ms to 200 ms.
+        kind: targeted
+        primary_achievement_id: ach-acme-orders
+      - text: Moved stock updates from nightly cron jobs to RabbitMQ workers, so levels refresh every 5 minutes.
+        kind: targeted
+        primary_achievement_id: ach-acme-queue
+      - text: Built a retrieval-based support assistant that handles 30% of incoming questions without a handover.
+        kind: targeted
+        primary_achievement_id: ach-acme-assistant
+      - text: Led incident reviews and wrote runbooks for a shared on-call rotation.
+        kind: targeted
+        primary_achievement_id: ach-acme-oncall
+  - experience_id: exp-globex
+    displayed_title: Data Engineer
+    bullets:
+      - text: Designed the ingestion pipeline for 12 retail customers, reducing failed loads from 15 to 2 per month.
+        kind: targeted
+        primary_achievement_id: ach-globex-pipeline
+      - text: Trained a forecasting model and deployed it behind a REST API, lowering forecast error by 18%.
+        kind: targeted
+        primary_achievement_id: ach-globex-forecast
+  - experience_id: exp-initech
+    displayed_title: Junior Developer
+    bullets:
+      - text: Automated payment matching in the finance team's invoicing tool, saving six hours a week.
+        kind: targeted
+        primary_achievement_id: ach-initech-invoices
+  - experience_id: exp-cafe
+    displayed_title: Shift Supervisor
+    bullets:
+      - text: Supervised a team of five, planned weekly shifts and cut food waste by a quarter.
+        kind: overall
+        primary_achievement_id: ach-cafe-team
+        supporting_achievement_ids: [ach-cafe-stock]

@@ -1,0 +1,20 @@
+id: exp-initech
+employer: Initech
+start_date: "2016-08"
+end_date: "2018-08"
+location: Porto, Portugal
+official_title: Junior Developer
+allowed_titles: [Junior Developer]
+achievements:
+  - id: ach-initech-invoices
+    context: Invoicing tool used by the finance team
+    action: Added automatic matching of payments to invoices
+    result: Saved the team six hours a week
+    technologies: [C#, SQL Server]
+    competencies: [Requirements gathering]
+  - id: ach-initech-tests
+    context: Legacy code base without automated tests
+    action: Introduced unit tests and a build server
+    result: Raised test coverage from 0% to 65%
+    technologies: [C#, Jenkins]
+    competencies: [Test automation]

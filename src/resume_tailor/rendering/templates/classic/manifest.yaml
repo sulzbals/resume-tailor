@@ -1,0 +1,4 @@
+id: classic
+version: "1"
+sections: [contact, headline, summary, skills, experiences, education, publications]
+max_pages: 2

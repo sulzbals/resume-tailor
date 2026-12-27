@@ -1,0 +1,66 @@
+id: exp-fable
+employer: Fable Games
+start_date: "2015-03"
+end_date: "2017-09"
+location: Remote
+official_title: Software Developer
+allowed_titles: [Software Developer, Software Engineer]
+achievements:
+  - id: ach-fable-01
+    context: "Multiplayer lobby limited to 500 players"
+    action: "Rewrote matchmaking as a stateless service"
+    result: "Supports 20,000 simultaneous players"
+    technologies: [C#, Redis]
+    competencies: [Distributed systems]
+  - id: ach-fable-02
+    context: "Crash reports without context"
+    action: "Added structured crash reporting to the game client"
+    result: "Crash rate dropped by 40%"
+    technologies: [C#, Unity]
+    competencies: [Debugging]
+  - id: ach-fable-03
+    context: "In-game shop with frequent price changes"
+    action: "Built an editor that lets designers change offers themselves"
+    result: "Changes go live in minutes"
+    technologies: [C#, React]
+    competencies: [Product collaboration]
+  - id: ach-fable-04
+    context: "Slow level loading on older phones"
+    action: "Compressed assets and loaded them on demand"
+    result: "Loading time fell from 14 to 6 seconds"
+    technologies: [Unity, C#]
+    competencies: [Mobile performance]
+  - id: ach-fable-05
+    context: "Cheating reports handled by hand"
+    action: "Created rules that flag suspicious scores"
+    result: "Flags 85% of confirmed cases"
+    technologies: [Python, SQL Server]
+    competencies: [Anomaly detection]
+  - id: ach-fable-06
+    context: "Player feedback spread over forums"
+    action: "Collected feedback in one weekly report"
+    technologies: [Python]
+    competencies: [Data analysis]
+  - id: ach-fable-07
+    context: "Build process that took two hours"
+    action: "Parallelized the build and cached its results"
+    result: "Builds finish in 25 minutes"
+    technologies: [Jenkins, Docker]
+    competencies: [Build automation]
+  - id: ach-fable-08
+    context: "Game text translated by copying files"
+    action: "Automated the exchange of texts with translators"
+    result: "Released in eight languages"
+    technologies: [Python]
+    competencies: [Localization]
+  - id: ach-fable-09
+    context: "Leaderboards that reset by mistake"
+    action: "Added transactional updates and backups"
+    result: "No further data loss in two years"
+    technologies: [SQL Server]
+    competencies: [Data integrity]
+  - id: ach-fable-10
+    context: "Interns joining every summer"
+    action: "Planned and supervised two internship projects"
+    technologies: [Git]
+    competencies: [Mentoring]

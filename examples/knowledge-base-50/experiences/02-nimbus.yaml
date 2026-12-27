@@ -1,0 +1,67 @@
+id: exp-nimbus
+employer: Nimbus Cloud
+start_date: "2020-05"
+end_date: "2023-01"
+location: Remote
+official_title: Platform Engineer
+allowed_titles: [Platform Engineer, Software Engineer]
+achievements:
+  - id: ach-nimbus-01
+    context: "Customer clusters configured by hand"
+    action: "Built a self-service portal that provisions Kubernetes clusters"
+    result: "Provisioning takes 15 minutes instead of three days"
+    technologies: [Go, Kubernetes, Terraform]
+    competencies: [Platform engineering]
+  - id: ach-nimbus-02
+    context: "Releases coordinated through a shared spreadsheet"
+    action: "Introduced progressive delivery with automatic rollback"
+    result: "Failed releases dropped by 70%"
+    technologies: [Argo CD, Kubernetes]
+    competencies: [Continuous delivery]
+  - id: ach-nimbus-03
+    context: "Rising infrastructure costs"
+    action: "Added autoscaling and removed unused capacity"
+    result: "Lowered monthly spend by 28%"
+    technologies: [AWS, Kubernetes]
+    competencies: [Cost optimization]
+  - id: ach-nimbus-04
+    context: "Machine learning teams without shared tooling"
+    action: "Set up a model registry and reproducible training jobs"
+    result: "Adopted by five teams"
+    technologies: [MLflow, Kubernetes, Python]
+    competencies: [MLOps]
+  - id: ach-nimbus-05
+    context: "Expensive GPU nodes idle at night"
+    action: "Scheduled batch training into idle periods"
+    result: "GPU utilization rose from 35% to 80%"
+    technologies: [Kubernetes, Python]
+    competencies: [Capacity planning]
+  - id: ach-nimbus-06
+    context: "Secrets stored in configuration files"
+    action: "Migrated all services to a central secret store"
+    result: "Removed every plain-text credential"
+    technologies: [Vault, Terraform]
+    competencies: [Security]
+  - id: ach-nimbus-07
+    context: "Logs spread over nine systems"
+    action: "Consolidated logs in one searchable platform"
+    result: "Halved the time needed to investigate incidents"
+    technologies: [OpenSearch, Fluent Bit]
+    competencies: [Observability]
+  - id: ach-nimbus-08
+    context: "Internal command-line tools written by different teams"
+    action: "Merged them into one documented tool"
+    technologies: [Go]
+    competencies: [Developer experience]
+  - id: ach-nimbus-09
+    context: "Network rules reviewed by e-mail"
+    action: "Turned network policies into reviewed code"
+    result: "Review time fell from a week to one day"
+    technologies: [Terraform, AWS]
+    competencies: [Infrastructure as code]
+  - id: ach-nimbus-10
+    context: "Disaster recovery plan that had never been tested"
+    action: "Ran quarterly recovery exercises across two regions"
+    result: "Restored service within 40 minutes"
+    technologies: [AWS, PostgreSQL]
+    competencies: [Disaster recovery]

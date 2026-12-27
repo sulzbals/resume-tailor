@@ -66,6 +66,7 @@ specs/001-tailor-resume/
 pyproject.toml
 src/resume_tailor/
 ├── domain/              # Pydantic types and error codes; no other internal imports
+├── yaml_io.py           # strict YAML reading, shared
 ├── kb.py                # load, validate and hash the knowledge base
 ├── selection.py         # section policies and achievement selection
 ├── assembly.py          # static data loader and resume assembly
@@ -78,6 +79,7 @@ src/resume_tailor/
 │   ├── pdf.py           # Tectonic, log checks and page count
 │   └── templates/classic/
 ├── reports.py           # fit and review reports, number warning
+├── build.py             # written content to PDF: assembly, reports, LaTeX, compilation
 ├── workflow.py          # LangGraph graph
 ├── runs.py              # run folder, metadata and result files
 └── cli.py
@@ -88,7 +90,7 @@ tests/
 └── llm/                 # opt-in tests with the real model
 ```
 
-**Structure Decision**: One package. `domain`, `kb`, `selection`, `assembly` and `rendering` never import `llm` or `workflow`.
+**Structure Decision**: One package. Only `workflow` and `cli` may import `llm`; the other modules are deterministic and never import `llm` or `workflow`.
 
 ## Build Order
 

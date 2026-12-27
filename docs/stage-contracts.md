@@ -23,7 +23,7 @@ All operations return typed results or a structured `RunError`. Types and error 
 |---|---|---|---|
 | **KB loading** | KB path | `CareerProfile` + snapshot ID | All KB validation rules pass |
 | **Static Data Loader** | KB snapshot, `SectionPolicies` | `SelectedCanonicalData` | Records are copied, not rewritten; selection is repeatable |
-| **Resume Assembly** | `GeneratedContent`, `SelectedCanonicalData`, run config, template | `ResumeDocument` | No missing or extra records; section order valid |
+| **Resume Assembly** | `GeneratedContent`, `SelectedCanonicalData`, achievements (to check skills), run config, template | `ResumeDocument` | No missing or extra records; section order valid |
 
 **Execution dependencies:** KB loading runs first. The Static Data Loader may then run concurrently with stages 1–7 on the same snapshot. Assembly needs both paths; stage 8 consumes only the assembled document.
 
@@ -33,7 +33,7 @@ These run before any other work. A failure stops the command without creating a 
 
 | Code | Cause |
 |---|---|
-| `INVALID_CONFIG` | The configuration file is missing, unreadable, not valid YAML or does not match `RunConfig`. Mistakes in section policies return `INVALID_POLICY` instead |
+| `INVALID_CONFIG` | The configuration file is missing, unreadable, not valid YAML or does not match `RunConfig`, or it names an unknown template. Mistakes in section policies return `INVALID_POLICY` instead |
 | `KB_NOT_FOUND` | The configured KB folder does not exist |
 | `MISSING_API_KEY` | `LITELLM_API_KEY` is not set. Checked for `tailor` and `fit` only |
 
@@ -91,7 +91,7 @@ Eligible skills are the `technologies` and `competencies` recorded on any KB ach
 
 The user's records decide, not the match verdict: a recorded skill that a requirement names is always included. Code finds these names in the requirement's `description` and `technologies` (whole words, ignoring case) and appends any the LLM left out to the last group, or to a group named "Skills" if there is none. A skill that is not recorded is never added, even if the job asks for it.
 
-Render mode checks each name against its cited achievements.
+Render mode checks that each name is recorded, with the same spelling, on every achievement cited for it.
 
 ## Static Data Loader contract
 
@@ -105,7 +105,7 @@ Render mode checks each name against its cited achievements.
 
 **Rules:** enforce the [assembly invariants](domain-model.md#assembly-invariants); merge canonical data unchanged; remove disabled and empty sections from the configured order. An enabled section absent from `section_order`, or a repeated one, is an `INVALID_POLICY` error.
 
-**Failures:** `INVALID_POLICY`, `UNSUPPORTED_TEMPLATE_SECTION`, `MISSING_GENERATED_SECTION`, `UNSELECTED_RECORD_INCLUDED`, `INVALID_DISPLAY_TITLE`, `INVALID_EVIDENCE_REFERENCE`, `UNSUPPORTED_SKILL`.
+**Failures:** `INVALID_POLICY`, `UNSUPPORTED_TEMPLATE_SECTION`, `MISSING_GENERATED_SECTION`, `UNSELECTED_RECORD_INCLUDED`, `DUPLICATE_RECORD_ID` (a job described twice), `INVALID_DISPLAY_TITLE`, `INVALID_EVIDENCE_REFERENCE`, `UNSUPPORTED_SKILL`.
 
 ## Stages 8 and 9
 

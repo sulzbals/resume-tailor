@@ -1,0 +1,6 @@
+- id: edu-sample-bsc
+  institution: Example University
+  degree: BSc
+  field: Software Engineering
+  start_date: "2009-09"
+  end_date: "2012-07"

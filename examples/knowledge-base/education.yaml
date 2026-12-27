@@ -1,0 +1,16 @@
+- id: edu-example-msc
+  institution: Example Institute of Technology
+  degree: MSc
+  field: Artificial Intelligence
+  start_date: "2022-09"
+  location: Lisbon, Portugal
+- id: edu-example-bsc
+  institution: Example University
+  degree: BSc
+  field: Computer Science
+  start_date: "2014-09"
+  end_date: "2018-07"
+  location: Porto, Portugal
+- id: edu-example-cert
+  institution: Example Online Academy
+  degree: Certificate in Project Management

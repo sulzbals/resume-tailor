@@ -1,0 +1,67 @@
+id: exp-harbor
+employer: Harbor Books
+start_date: "2013-01"
+end_date: "2015-02"
+location: Remote
+official_title: Web Developer
+allowed_titles: [Web Developer, Software Engineer]
+achievements:
+  - id: ach-harbor-01
+    context: "Online shop for a chain of 12 bookstores"
+    action: "Rebuilt the shop with a responsive layout"
+    result: "Mobile orders doubled"
+    technologies: [PHP, JavaScript]
+    competencies: [Web development]
+  - id: ach-harbor-02
+    context: "Search that missed misspelled titles"
+    action: "Added typo-tolerant search"
+    result: "Searches without results fell by 33%"
+    technologies: [Elasticsearch, PHP]
+    competencies: [Search]
+  - id: ach-harbor-03
+    context: "Stock figures updated once a week"
+    action: "Connected the shop to the store inventory system"
+    result: "Stock is accurate within 10 minutes"
+    technologies: [PHP, MySQL]
+    competencies: [System integration]
+  - id: ach-harbor-04
+    context: "Checkout abandoned by many customers"
+    action: "Simplified the checkout from five pages to two"
+    result: "Completed orders rose by 16%"
+    technologies: [JavaScript, PHP]
+    competencies: [User experience]
+  - id: ach-harbor-05
+    context: "Newsletter sent from a personal mailbox"
+    action: "Set up a newsletter service with consent tracking"
+    result: "Grew the list to 8,000 readers"
+    technologies: [PHP, MySQL]
+    competencies: [Email automation]
+  - id: ach-harbor-06
+    context: "Pages unusable with a screen reader"
+    action: "Fixed the markup and keyboard navigation"
+    result: "Passed an accessibility review"
+    technologies: [HTML, CSS]
+    competencies: [Accessibility]
+  - id: ach-harbor-07
+    context: "Website hosted on one aging server"
+    action: "Moved the site to managed hosting with daily backups"
+    result: "Outages fell from monthly to one a year"
+    technologies: [Linux, Nginx]
+    competencies: [System administration]
+  - id: ach-harbor-08
+    context: "Event pages edited by a developer"
+    action: "Built a small content editor for store staff"
+    result: "Staff publish events themselves"
+    technologies: [PHP, JavaScript]
+    competencies: [Content management]
+  - id: ach-harbor-09
+    context: "Loyalty cards on paper"
+    action: "Developed a digital loyalty program"
+    result: "Used by 3,000 customers in the first year"
+    technologies: [PHP, MySQL]
+    competencies: [Product development]
+  - id: ach-harbor-10
+    context: "Undocumented code from a previous agency"
+    action: "Documented the system and added its first tests"
+    technologies: [PHP, PHPUnit]
+    competencies: [Technical writing]

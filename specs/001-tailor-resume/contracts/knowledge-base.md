@@ -15,9 +15,9 @@ career-knowledge-base/
 └── publications.yaml     # optional: list
 ```
 
-- Files in `experiences/` are read in filename order, which is the "KB order" used to break ties.
+- `.yaml` and `.yml` files in `experiences/` are read in filename order, which is the "KB order" used to break ties.
 - Achievements are nested under their job, most significant first. `experience_id` is filled in by the loader and must not be written.
-- Unknown fields are errors. Other files in the directory are ignored.
+- Unknown and repeated fields are errors. Other files in the directory are ignored.
 
 ## Examples
 
@@ -71,4 +71,4 @@ achievements:
 
 ## Snapshot ID
 
-SHA-256 over the relative path and bytes of every file read, in path order. If the directory is in a git repository, the commit is recorded as well.
+SHA-256 over the relative path, length and bytes of every file read, in path order. If the directory is in a git repository, the commit is recorded as well.

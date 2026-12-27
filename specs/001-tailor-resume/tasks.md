@@ -22,9 +22,9 @@ description: "Task list for tailoring a resume to a job description"
 
 **Purpose**: An installable, testable package
 
-- [ ] T001 Create `pyproject.toml` with uv for Python 3.12: package `resume_tailor` in `src/`, the `resume-tailor` command, the dependencies in plan.md, and pytest and ruff for development; commit `uv.lock`
-- [ ] T002 Create the folders and package files from plan.md under `src/resume_tailor/` and `tests/`, with template and prompt files included as package data in `pyproject.toml`
-- [ ] T003 Configure ruff and pytest in `pyproject.toml`, with markers `tectonic` (runs by default) and `llm` (off by default)
+- [X] T001 Create `pyproject.toml` with uv for Python 3.12: package `resume_tailor` in `src/`, the `resume-tailor` command, the dependencies in plan.md, and pytest and ruff for development; commit `uv.lock`
+- [X] T002 Create the folders and package files from plan.md under `src/resume_tailor/` and `tests/`, with template and prompt files included as package data in `pyproject.toml`
+- [X] T003 Configure ruff and pytest in `pyproject.toml`, with markers `tectonic` (runs by default) and `llm` (off by default)
 
 ---
 
@@ -34,16 +34,16 @@ description: "Task list for tailoring a resume to a job description"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 [P] Implement career records and `CareerProfile` in `src/resume_tailor/domain/records.py`, following `data-model.md` `Education.start_date`, `data-model.md` `Education.end_date`, `data-model.md` `Experience.start_date`, `data-model.md` `Experience.end_date` and `data-model.md` `Experience.allowed_titles`
-- [ ] T005 [P] Implement run configuration types in `src/resume_tailor/domain/config.py`, following `data-model.md` `RecordSelection.mode`, `data-model.md` `RecordSelection.max_items`, `data-model.md` `KnowledgeBaseConfig.type`, `data-model.md` `RenderingConfig.max_pages`, `data-model.md` `BulletBudget.max_total`, `data-model.md` `BulletBudget.max_per_experience`, `data-model.md` `LlmConfig.max_concurrency`, `data-model.md` `LlmConfig.timeout_seconds`, `data-model.md` `RunConfig.language` and `data-model.md` `RunConfig.section_order`
-- [ ] T006 [P] Implement requirement, match, coverage and fit report types in `src/resume_tailor/domain/evidence.py`, following `data-model.md` `JobRequirement.category`, `data-model.md` `JobRequirement.priority`, `data-model.md` `EvidenceMatch.evidence_type`, `data-model.md` `EvidenceMatch.relevance_score` and `data-model.md` `RequirementCoverage.verdict`
-- [ ] T007 [P] Implement bullet plan and generated content types in `src/resume_tailor/domain/content.py`, following `data-model.md` `BulletPlan.kind`, `data-model.md` `ResumeBullet.kind`, `data-model.md` `GroundedText.achievement_ids`, `data-model.md` `Skill.achievement_ids`, `data-model.md` `SkillGroup.skills` and `data-model.md` `GeneratedExperienceContent.bullets`
-- [ ] T008 Implement `SelectedCanonicalData`, `ResumeExperience` and `ResumeDocument` in `src/resume_tailor/domain/document.py`, following `data-model.md` `ResumeExperience.start_date`, `data-model.md` `ResumeExperience.end_date`, `data-model.md` `ResumeExperience.bullets`, `data-model.md` `ResumeDocument.language` and `data-model.md` `ResumeDocument.section_order` (depends on T004, T005, T007)
-- [ ] T009 Implement error codes, `RunError`, `RunMetadata`, `RunResult` and one exception that carries a `RunError` in `src/resume_tailor/domain/run.py`, following `data-model.md` `RunError.code` and `data-model.md` `RunResult.status` (depends on T006, T008)
-- [ ] T010 [P] Test that domain types accept the documented examples and reject unknown fields and invalid values in `tests/unit/test_domain.py`
-- [ ] T011 [P] Test the import rules in plan.md in `tests/unit/test_architecture.py`: `domain` imports no other internal module, and deterministic modules never import `llm` or `workflow`
-- [ ] T012 Create a synthetic profile in `examples/knowledge-base/` in the format of `contracts/knowledge-base.md`: four jobs, one of them unrelated to software, three degrees, two publications, one achievement without a result, and special characters in names and links. Also create a synthetic 50-achievement profile in `examples/knowledge-base-50/`, used only for timing (SC-008)
-- [ ] T013 Create `examples/resume-tailor.yaml`, selecting one degree and disabling publications, and `examples/content.yaml` in the format of `contracts/cli.md`, covering every job in `examples/knowledge-base/`. Also create `examples/resume-tailor-50.yaml`, which points to `examples/knowledge-base-50/` (depends on T012)
+- [X] T004 [P] Implement career records and `CareerProfile` in `src/resume_tailor/domain/records.py`, following `data-model.md` `Education.start_date`, `data-model.md` `Education.end_date`, `data-model.md` `Experience.start_date`, `data-model.md` `Experience.end_date` and `data-model.md` `Experience.allowed_titles`
+- [X] T005 [P] Implement run configuration types in `src/resume_tailor/domain/config.py`, following `data-model.md` `RecordSelection.mode`, `data-model.md` `RecordSelection.max_items`, `data-model.md` `KnowledgeBaseConfig.type`, `data-model.md` `RenderingConfig.max_pages`, `data-model.md` `BulletBudget.max_total`, `data-model.md` `BulletBudget.max_per_experience`, `data-model.md` `LlmConfig.max_concurrency`, `data-model.md` `LlmConfig.timeout_seconds`, `data-model.md` `RunConfig.language` and `data-model.md` `RunConfig.section_order`
+- [X] T006 [P] Implement requirement, match, coverage and fit report types in `src/resume_tailor/domain/evidence.py`, following `data-model.md` `JobRequirement.category`, `data-model.md` `JobRequirement.priority`, `data-model.md` `EvidenceMatch.evidence_type`, `data-model.md` `EvidenceMatch.relevance_score` and `data-model.md` `RequirementCoverage.verdict`
+- [X] T007 [P] Implement bullet plan and generated content types in `src/resume_tailor/domain/content.py`, following `data-model.md` `BulletPlan.kind`, `data-model.md` `ResumeBullet.kind`, `data-model.md` `GroundedText.achievement_ids`, `data-model.md` `Skill.achievement_ids`, `data-model.md` `SkillGroup.skills` and `data-model.md` `GeneratedExperienceContent.bullets`
+- [X] T008 Implement `SelectedCanonicalData`, `ResumeExperience` and `ResumeDocument` in `src/resume_tailor/domain/document.py`, following `data-model.md` `ResumeExperience.start_date`, `data-model.md` `ResumeExperience.end_date`, `data-model.md` `ResumeExperience.bullets`, `data-model.md` `ResumeDocument.language` and `data-model.md` `ResumeDocument.section_order` (depends on T004, T005, T007)
+- [X] T009 Implement error codes, `RunError`, `RunMetadata`, `RunResult` and one exception that carries a `RunError` in `src/resume_tailor/domain/run.py`, following `data-model.md` `RunError.code` and `data-model.md` `RunResult.status` (depends on T006, T008)
+- [X] T010 [P] Test that domain types accept the documented examples and reject unknown fields and invalid values in `tests/unit/test_domain.py`
+- [X] T011 [P] Test the import rules in plan.md in `tests/unit/test_architecture.py`: `domain` imports no other internal module, and deterministic modules never import `llm` or `workflow`
+- [X] T012 Create a synthetic profile in `examples/knowledge-base/` in the format of `contracts/knowledge-base.md`: four jobs, one of them unrelated to software, three degrees, two publications, one achievement without a result, and special characters in names and links. Also create a synthetic 50-achievement profile in `examples/knowledge-base-50/`, used only for timing (SC-008)
+- [X] T013 Create `examples/resume-tailor.yaml`, selecting one degree and disabling publications, and `examples/content.yaml` in the format of `contracts/cli.md`, covering every job in `examples/knowledge-base/`. Also create `examples/resume-tailor-50.yaml`, which points to `examples/knowledge-base-50/` (depends on T012)
 
 **Checkpoint**: Types and synthetic data are ready
 
@@ -59,27 +59,27 @@ description: "Task list for tailoring a resume to a job description"
 
 > Write these first and confirm they fail
 
-- [ ] T014 [P] [US1] Test KB loading in `tests/unit/test_kb.py`: file order, nested achievements, a stable snapshot ID that changes with content, no writes to the KB, and every KB loading error code in `docs/stage-contracts.md`
-- [ ] T015 [P] [US1] Test section policies in `tests/unit/test_section_policies.py`: each mode, ordering of ongoing, undated and tied records, repeated and unknown IDs, and invalid option combinations
-- [ ] T016 [P] [US1] Test assembly in `tests/unit/test_assembly.py`: each assembly invariant in `docs/domain-model.md`, each assembly error code, removal of disabled and empty sections, and years of experience with overlapping jobs
-- [ ] T017 [P] [US1] Test the LaTeX renderer in `tests/unit/test_latex.py`: escaping in text and links, date formats, disabled sections absent, identical output for identical input, and `RENDER_FAILED` when the LaTeX cannot be produced
-- [ ] T018 [P] [US1] Test the number warning in `tests/unit/test_number_check.py`: "77%" without a source, "3" and "three", "2,000" and "2000", and calculated years accepted in the summary only
-- [ ] T019 [P] [US1] Test PDF compilation in `tests/integration/test_pdf.py`: page count, overflow that still returns the PDF, invalid LaTeX, a character missing from the font, and a timeout
-- [ ] T020 [P] [US1] Test the `render` command in `tests/integration/test_render_command.py`: files and exit codes in `contracts/cli.md`, all jobs present with exact facts, an unknown achievement ID, a malformed content file, a changed KB, `INVALID_CONFIG` and `KB_NOT_FOUND` without a run folder, success without an API key, and no network request to an LLM
-- [ ] T021 [P] [US1] Test run folders in `tests/unit/test_runs.py`: career data version, template version and model recorded in `run.json`, no model recorded for `render`, an earlier run never overwritten, and completed files kept when a run fails
+- [X] T014 [P] [US1] Test KB loading in `tests/unit/test_kb.py`: file order, nested achievements, a stable snapshot ID that changes with content, no writes to the KB, and every KB loading error code in `docs/stage-contracts.md`
+- [X] T015 [P] [US1] Test section policies in `tests/unit/test_section_policies.py`: each mode, ordering of ongoing, undated and tied records, repeated and unknown IDs, and invalid option combinations
+- [X] T016 [P] [US1] Test assembly in `tests/unit/test_assembly.py`: each assembly invariant in `docs/domain-model.md`, each assembly error code, removal of disabled and empty sections, and years of experience with overlapping jobs
+- [X] T017 [P] [US1] Test the LaTeX renderer in `tests/unit/test_latex.py`: escaping in text and links, date formats, disabled sections absent, identical output for identical input, and `RENDER_FAILED` when the LaTeX cannot be produced
+- [X] T018 [P] [US1] Test the number warning in `tests/unit/test_number_check.py`: "77%" without a source, "3" and "three", "2,000" and "2000", and calculated years accepted in the summary only
+- [X] T019 [P] [US1] Test PDF compilation in `tests/integration/test_pdf.py`: page count, overflow that still returns the PDF, invalid LaTeX, a character missing from the font, and a timeout
+- [X] T020 [P] [US1] Test the `render` command in `tests/integration/test_render_command.py`: files and exit codes in `contracts/cli.md`, all jobs present with exact facts, an unknown achievement ID, a malformed content file, a changed KB, `INVALID_CONFIG` and `KB_NOT_FOUND` without a run folder, success without an API key, and no network request to an LLM
+- [X] T021 [P] [US1] Test run folders in `tests/unit/test_runs.py`: career data version, template version and model recorded in `run.json`, no model recorded for `render`, an earlier run never overwritten, and completed files kept when a run fails
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] Implement KB loading, validation and the snapshot ID in `src/resume_tailor/kb.py`, following `contracts/knowledge-base.md`
-- [ ] T023 [P] [US1] Implement section policies and job ordering in `src/resume_tailor/selection.py`, following the selection rules in `docs/domain-model.md`
-- [ ] T024 [US1] Implement the Static Data Loader, years of experience and resume assembly in `src/resume_tailor/assembly.py` (depends on T022, T023)
-- [ ] T025 [P] [US1] Create the `classic` template and its manifest (version, supported sections, page limit) in `src/resume_tailor/rendering/templates/classic/`
-- [ ] T026 [US1] Implement escaping, date formatting and template rendering in `src/resume_tailor/rendering/latex.py` (depends on T025)
-- [ ] T027 [P] [US1] Implement compilation with Tectonic, log checks and page counting in `src/resume_tailor/rendering/pdf.py`, following research.md R10
-- [ ] T028 [US1] Implement the number warning and the review report in `src/resume_tailor/reports.py`, including a notice that wording is not automatically verified
-- [ ] T029 [US1] Implement run folders, metadata and result files in `src/resume_tailor/runs.py`; never overwrite an earlier run, and keep completed files when a run fails
-- [ ] T030 [US1] Implement configuration loading, the configuration and KB folder checks, and the `render` command in `src/resume_tailor/cli.py`, following `contracts/cli.md` and the setup checks in `docs/stage-contracts.md` (depends on T024, T026, T027, T028, T029)
-- [ ] T031 [US1] Run quickstart scenario 1 with `examples/content.yaml`, inspect the PDF by eye, and fix template problems in `src/resume_tailor/rendering/templates/classic/`
+- [X] T022 [P] [US1] Implement KB loading, validation and the snapshot ID in `src/resume_tailor/kb.py`, following `contracts/knowledge-base.md`
+- [X] T023 [P] [US1] Implement section policies and job ordering in `src/resume_tailor/selection.py`, following the selection rules in `docs/domain-model.md`
+- [X] T024 [US1] Implement the Static Data Loader, years of experience and resume assembly in `src/resume_tailor/assembly.py` (depends on T022, T023)
+- [X] T025 [P] [US1] Create the `classic` template and its manifest (version, supported sections, page limit) in `src/resume_tailor/rendering/templates/classic/`
+- [X] T026 [US1] Implement escaping, date formatting and template rendering in `src/resume_tailor/rendering/latex.py` (depends on T025)
+- [X] T027 [P] [US1] Implement compilation with Tectonic, log checks and page counting in `src/resume_tailor/rendering/pdf.py`, following research.md R10
+- [X] T028 [US1] Implement the number warning and the review report in `src/resume_tailor/reports.py`, including a notice that wording is not automatically verified
+- [X] T029 [US1] Implement run folders, metadata and result files in `src/resume_tailor/runs.py`; never overwrite an earlier run, and keep completed files when a run fails
+- [X] T030 [US1] Implement configuration loading, the configuration and KB folder checks, and the `render` command in `src/resume_tailor/cli.py`, following `contracts/cli.md` and the setup checks in `docs/stage-contracts.md` (depends on T024, T026, T027, T028, T029)
+- [X] T031 [US1] Run quickstart scenario 1 with `examples/content.yaml`, inspect the PDF by eye, and fix template problems in `src/resume_tailor/rendering/templates/classic/`
 
 **Checkpoint**: The user can build a resume from their own data and wording
 

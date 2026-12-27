@@ -1,0 +1,80 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=14mm,bottom=14mm,left=16mm,right=16mm]{geometry}
+\usepackage{fontspec}
+% Fira Sans was chosen because spaces and hyphens survive text extraction, which applicant
+% tracking systems rely on. No ligatures: quotes and dashes appear exactly as recorded.
+\setmainfont{FiraSans}[
+  Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold, ItalicFont=*-Italic,
+  Ligatures={NoCommon,TeXOff}]
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{1F3A5F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[{\color{accent}\titlerule}]
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt,parsep=0pt,partopsep=0pt}
+
+% \entry{left}{right}: a line with a right-aligned date
+\newcommand{\entry}[2]{\begin{tabular*}{\linewidth}{@{}p{0.76\linewidth}@{\extracolsep{\fill}}r@{}}\raggedright #1 & #2\end{tabular*}\par}
+
+% A vertical bar that disappears when the line breaks there
+\newcommand{\separator}{~\discretionary{}{}{\textbar\kern0.28em}}
+
+\begin{document}
+\raggedright
+\BLOCK{ for section in document.section_order }
+\BLOCK{ if section == 'contact' }
+{\centering
+{\LARGE\bfseries\color{accent}\VAR{ document.contact.full_name }}\par\vspace{3pt}
+\VAR{ document.contact.location }\separator
+\VAR{ document.contact.email | link('mailto:') }%
+\BLOCK{ if document.contact.phone }
+\separator \mbox{\VAR{ document.contact.phone }}%
+\BLOCK{ endif }
+\BLOCK{ for url in [document.contact.linkedin, document.contact.github, document.contact.website] if url }
+\separator \VAR{ url | link }%
+\BLOCK{ endfor }
+\par}
+\vspace{4pt}
+\BLOCK{ elif section == 'headline' }
+{\centering\large\bfseries \VAR{ document.headline.text }\par}
+\BLOCK{ elif section == 'summary' }
+\section{Summary}
+\VAR{ document.summary.text }\par
+\BLOCK{ elif section == 'skills' }
+\section{Skills}
+\BLOCK{ for group in document.skill_groups }
+\textbf{\VAR{ group.name }:} \VAR{ group.skills | map(attribute='name') | join(', ') }\par
+\BLOCK{ endfor }
+\BLOCK{ elif section == 'experiences' }
+\section{Experience}
+\BLOCK{ for job in document.experiences }
+\BLOCK{ if not loop.first }
+\vspace{5pt}
+\BLOCK{ endif }
+\entry{\textbf{\VAR{ job.displayed_title }}, \VAR{ job.employer }\BLOCK{ if job.location }, \VAR{ job.location }\BLOCK{ endif }}{\VAR{ job | period }}
+\begin{itemize}
+\BLOCK{ for bullet in job.bullets }
+\item \VAR{ bullet.text }
+\BLOCK{ endfor }
+\end{itemize}
+\BLOCK{ endfor }
+\BLOCK{ elif section == 'education' }
+\section{Education}
+\BLOCK{ for item in document.education }
+\entry{\textbf{\VAR{ item.degree }\BLOCK{ if item.field }, \VAR{ item.field }\BLOCK{ endif }}, \VAR{ item.institution }\BLOCK{ if item.location }, \VAR{ item.location }\BLOCK{ endif }}{\VAR{ item | period }}
+\BLOCK{ endfor }
+\BLOCK{ elif section == 'publications' }
+\section{Publications}
+\BLOCK{ for item in document.publications }
+\entry{\VAR{ item.authors | join(', ') }. \textit{\VAR{ item.title }}\BLOCK{ if item.venue }, \VAR{ item.venue }\BLOCK{ endif }\BLOCK{ if item.doi }, doi: \VAR{ item.doi | link('https://doi.org/') }\BLOCK{ endif }}{\VAR{ item.year }}
+\BLOCK{ endfor }
+\BLOCK{ endif }
+\BLOCK{ endfor }
+\end{document}

@@ -51,7 +51,7 @@ A must-have is then raised to at least 4, and a nice-to-have is lowered to at mo
 
 ## Years of experience
 
-The combined length of all jobs, counting overlapping months once and rounding down to whole years. Current jobs count up to the run date.
+The combined length of all jobs, counting overlapping months once and rounding down to whole years. Only completed months count: a current job counts up to the month before the run date.
 
 ## Run states
 

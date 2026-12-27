@@ -1,0 +1,26 @@
+id: exp-globex
+employer: Globex Analytics
+start_date: "2018-09"
+end_date: "2021-02"
+location: Porto, Portugal
+official_title: Data Engineer
+allowed_titles: [Data Engineer, Software Engineer (Data)]
+achievements:
+  - id: ach-globex-pipeline
+    context: Daily sales reports for 12 retail customers
+    action: Designed the ingestion pipeline and its data quality checks
+    result: Reduced failed loads from 15 to 2 per month
+    technologies: [Python, Airflow, PostgreSQL]
+    competencies: [Data modeling]
+  - id: ach-globex-forecast
+    context: Demand forecasts previously kept in spreadsheets
+    action: Trained and deployed a forecasting model behind a REST API
+    result: Forecast error fell by 18%
+    technologies: [Python, scikit-learn, Docker]
+    competencies: [Machine learning]
+  - id: ach-globex-terraform
+    context: Staging environment created by hand
+    action: Described the environment in Terraform modules
+    result: A new environment takes 20 minutes instead of two days
+    technologies: [Terraform, AWS]
+    competencies: [Infrastructure as code]

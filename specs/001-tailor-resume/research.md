@@ -80,6 +80,7 @@ This fits the 5-minute target with little margin. Longer achievement records, re
 - **Decision**: Jinja2 templates with LaTeX-safe delimiters and automatic escaping. Tectonic compiles with `--untrusted --keep-logs` and a 60-second timeout. `pypdf` counts pages.
 - **Rationale**: **Measured** with Tectonic 0.17.0: a page with accents and special characters compiled in 0.3 seconds, also with `--only-cached`. LaTeX errors give a non-zero exit code.
 - **Missing characters**: Tectonic exits successfully even when the font lacks a character, so the character disappears from the PDF. The log is therefore searched for "Missing character", and any hit fails the run with `COMPILATION_FAILED`.
+- **Font**: Fira Sans, without ligatures. **Measured** with pypdf and macOS PDFKit: Source Sans, Lato, Carlito and TeX Gyre Heros lost spaces or changed hyphens in extracted text, which applicant tracking systems read. Fira Sans did not.
 - **Network**: Tectonic downloads support files the first time a template is used. Later runs can work offline.
 
 ## R11. Command line

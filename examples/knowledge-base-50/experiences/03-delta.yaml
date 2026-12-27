@@ -1,0 +1,67 @@
+id: exp-delta
+employer: Delta Health
+start_date: "2017-10"
+end_date: "2020-04"
+location: Remote
+official_title: Data Engineer
+allowed_titles: [Data Engineer, Software Engineer]
+achievements:
+  - id: ach-delta-01
+    context: "Patient records from 30 clinics in different formats"
+    action: "Designed a common data model and validation rules"
+    result: "Rejected records fell from 9% to 1%"
+    technologies: [Python, Airflow, PostgreSQL]
+    competencies: [Data modeling]
+  - id: ach-delta-02
+    context: "Daily reports finished after opening hours"
+    action: "Rewrote the slowest transformations as incremental jobs"
+    result: "Reports are ready three hours earlier"
+    technologies: [Spark, Python]
+    competencies: [Performance tuning]
+  - id: ach-delta-03
+    context: "Sensitive data copied into test systems"
+    action: "Built a tool that anonymizes records before export"
+    result: "Passed an external privacy audit"
+    technologies: [Python]
+    competencies: [Data privacy]
+  - id: ach-delta-04
+    context: "Appointment no-shows"
+    action: "Trained a model that predicts missed appointments"
+    result: "Reduced no-shows by 11%"
+    technologies: [Python, scikit-learn]
+    competencies: [Machine learning]
+  - id: ach-delta-05
+    context: "Free-text clinical notes"
+    action: "Extracted medication names with a named entity model"
+    result: "Reached 92% precision on reviewed notes"
+    technologies: [Python, spaCy]
+    competencies: [Natural language processing]
+  - id: ach-delta-06
+    context: "Dashboards with conflicting figures"
+    action: "Defined shared metrics together with clinic managers"
+    result: "Replaced 14 separate reports"
+    technologies: [dbt, Metabase]
+    competencies: [Stakeholder management]
+  - id: ach-delta-07
+    context: "Streaming data from bedside devices"
+    action: "Built a pipeline for device readings with late-data handling"
+    result: "Processes 5 million readings a day"
+    technologies: [Kafka, Spark]
+    competencies: [Stream processing]
+  - id: ach-delta-08
+    context: "Pipeline failures noticed by users first"
+    action: "Added data quality alerts and ownership labels"
+    result: "Most failures are fixed before users notice"
+    technologies: [Airflow, Great Expectations]
+    competencies: [Data quality]
+  - id: ach-delta-09
+    context: "New analysts needing weeks to get started"
+    action: "Wrote a data catalog and ran onboarding workshops"
+    technologies: [dbt]
+    competencies: [Technical writing]
+  - id: ach-delta-10
+    context: "Vendor contract for a costly warehouse"
+    action: "Compared three warehouses with a realistic benchmark"
+    result: "Saved 90,000 euros a year"
+    technologies: [BigQuery, Snowflake]
+    competencies: [Vendor evaluation]

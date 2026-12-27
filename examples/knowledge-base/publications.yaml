@@ -1,0 +1,10 @@
+- id: pub-queues
+  title: "A Study of Queues: 50% Faster & Simpler"
+  year: 2020
+  authors: [Zoë Example-Núñez, Sam Sample]
+  venue: Journal of Synthetic Results
+  doi: 10.0000/example_queues
+- id: pub-forecasts
+  title: Forecasting Demand for Small Retailers
+  year: 2021
+  authors: [Zoë Example-Núñez]

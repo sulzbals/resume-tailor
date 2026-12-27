@@ -1,0 +1,7 @@
+# Used only to time a run with 50 achievements (SC-008).
+knowledge_base:
+  type: filesystem
+  path: knowledge-base-50
+rendering:
+  template: classic
+  max_pages: 2

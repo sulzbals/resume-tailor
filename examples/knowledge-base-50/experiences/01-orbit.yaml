@@ -1,0 +1,67 @@
+id: exp-orbit
+employer: Orbit Payments
+start_date: "2023-02"
+end_date: null
+location: Remote
+official_title: Senior Backend Engineer
+allowed_titles: [Senior Backend Engineer, Software Engineer]
+achievements:
+  - id: ach-orbit-01
+    context: "Card payment service handling 2,000 requests per second"
+    action: "Split the payment service into independent authorization and settlement components"
+    result: "Deployments no longer interrupt payments"
+    technologies: [Python, FastAPI, PostgreSQL]
+    competencies: [Service design]
+  - id: ach-orbit-02
+    context: "Settlement events shared between six teams"
+    action: "Introduced a versioned event schema and a shared Kafka client library"
+    result: "Cut integration defects by half"
+    technologies: [Python, Kafka]
+    competencies: [Event-driven systems]
+  - id: ach-orbit-03
+    context: "Fraud checks that slowed down checkout"
+    action: "Moved fraud scoring to a cached model service"
+    result: "Reduced checkout time by 120 ms"
+    technologies: [Python, Redis, scikit-learn]
+    competencies: [Performance tuning]
+  - id: ach-orbit-04
+    context: "Support agents searching long policy documents"
+    action: "Built an assistant that answers questions with cited policy passages"
+    result: "Answers 45% of questions without escalation"
+    technologies: [Python, LangGraph, pgvector]
+    competencies: [LLM applications]
+  - id: ach-orbit-05
+    context: "Quality of generated support answers was unknown"
+    action: "Created an evaluation set and an automatic regression check for prompts"
+    result: "Catches prompt regressions before release"
+    technologies: [Python, pytest]
+    competencies: [LLM evaluation]
+  - id: ach-orbit-06
+    context: "Refund workflow with many manual steps"
+    action: "Coordinated three specialized agents behind a human approval step"
+    result: "Refunds close in one day instead of four"
+    technologies: [Python, LangGraph]
+    competencies: [Multi-agent systems]
+  - id: ach-orbit-07
+    context: "Monthly audit of payment records"
+    action: "Automated the audit export and its reconciliation report"
+    result: "Saved the finance team 25 hours a month"
+    technologies: [Python, PostgreSQL]
+    competencies: [Compliance]
+  - id: ach-orbit-08
+    context: "Growing backend team with uneven practices"
+    action: "Mentored four engineers and introduced design reviews"
+    technologies: [Git]
+    competencies: [Mentoring]
+  - id: ach-orbit-09
+    context: "Unclear ownership during outages"
+    action: "Defined service level objectives and an on-call rotation"
+    result: "Median recovery time fell from 50 to 18 minutes"
+    technologies: [Grafana, Prometheus]
+    competencies: [Reliability]
+  - id: ach-orbit-10
+    context: "Payment database close to its storage limit"
+    action: "Partitioned the ledger tables and archived old entries without downtime"
+    result: "Reduced storage use by 60%"
+    technologies: [PostgreSQL]
+    competencies: [Database administration]
