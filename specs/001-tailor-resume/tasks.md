@@ -42,8 +42,8 @@ description: "Task list for tailoring a resume to a job description"
 - [ ] T009 Implement error codes, `RunError`, `RunMetadata`, `RunResult` and one exception that carries a `RunError` in `src/resume_tailor/domain/run.py`, following `data-model.md` `RunError.code` and `data-model.md` `RunResult.status` (depends on T006, T008)
 - [ ] T010 [P] Test that domain types accept the documented examples and reject unknown fields and invalid values in `tests/unit/test_domain.py`
 - [ ] T011 [P] Test the import rules in plan.md in `tests/unit/test_architecture.py`: `domain` imports no other internal module, and deterministic modules never import `llm` or `workflow`
-- [ ] T012 Create a synthetic profile in `examples/knowledge-base/` in the format of `contracts/knowledge-base.md`: four jobs, one of them unrelated to software, three degrees, two publications, one achievement without a result, and special characters in names and links
-- [ ] T013 Create `examples/resume-tailor.yaml`, selecting one degree and disabling publications, and `examples/content.yaml` in the format of `contracts/cli.md`, covering every job in `examples/knowledge-base/` (depends on T012)
+- [ ] T012 Create a synthetic profile in `examples/knowledge-base/` in the format of `contracts/knowledge-base.md`: four jobs, one of them unrelated to software, three degrees, two publications, one achievement without a result, and special characters in names and links. Also create a synthetic 50-achievement profile in `examples/knowledge-base-50/`, used only for timing (SC-008)
+- [ ] T013 Create `examples/resume-tailor.yaml`, selecting one degree and disabling publications, and `examples/content.yaml` in the format of `contracts/cli.md`, covering every job in `examples/knowledge-base/`. Also create `examples/resume-tailor-50.yaml`, which points to `examples/knowledge-base-50/` (depends on T012)
 
 **Checkpoint**: Types and synthetic data are ready
 
@@ -62,23 +62,24 @@ description: "Task list for tailoring a resume to a job description"
 - [ ] T014 [P] [US1] Test KB loading in `tests/unit/test_kb.py`: file order, nested achievements, a stable snapshot ID that changes with content, no writes to the KB, and every KB loading error code in `docs/stage-contracts.md`
 - [ ] T015 [P] [US1] Test section policies in `tests/unit/test_section_policies.py`: each mode, ordering of ongoing, undated and tied records, repeated and unknown IDs, and invalid option combinations
 - [ ] T016 [P] [US1] Test assembly in `tests/unit/test_assembly.py`: each assembly invariant in `docs/domain-model.md`, each assembly error code, removal of disabled and empty sections, and years of experience with overlapping jobs
-- [ ] T017 [P] [US1] Test the LaTeX renderer in `tests/unit/test_latex.py`: escaping in text and links, date formats, disabled sections absent, and identical output for identical input
+- [ ] T017 [P] [US1] Test the LaTeX renderer in `tests/unit/test_latex.py`: escaping in text and links, date formats, disabled sections absent, identical output for identical input, and `RENDER_FAILED` when the LaTeX cannot be produced
 - [ ] T018 [P] [US1] Test the number warning in `tests/unit/test_number_check.py`: "77%" without a source, "3" and "three", "2,000" and "2000", and calculated years accepted in the summary only
 - [ ] T019 [P] [US1] Test PDF compilation in `tests/integration/test_pdf.py`: page count, overflow that still returns the PDF, invalid LaTeX, a character missing from the font, and a timeout
-- [ ] T020 [P] [US1] Test the `render` command in `tests/integration/test_render_command.py`: files and exit codes in `contracts/cli.md`, all jobs present with exact facts, an unknown achievement ID, a malformed content file, a changed KB, and no network request to an LLM
+- [ ] T020 [P] [US1] Test the `render` command in `tests/integration/test_render_command.py`: files and exit codes in `contracts/cli.md`, all jobs present with exact facts, an unknown achievement ID, a malformed content file, a changed KB, `INVALID_CONFIG` and `KB_NOT_FOUND` without a run folder, success without an API key, and no network request to an LLM
+- [ ] T021 [P] [US1] Test run folders in `tests/unit/test_runs.py`: career data version, template version and model recorded in `run.json`, no model recorded for `render`, an earlier run never overwritten, and completed files kept when a run fails
 
 ### Implementation for User Story 1
 
-- [ ] T021 [P] [US1] Implement KB loading, validation and the snapshot ID in `src/resume_tailor/kb.py`, following `contracts/knowledge-base.md`
-- [ ] T022 [P] [US1] Implement section policies and job ordering in `src/resume_tailor/selection.py`, following the selection rules in `docs/domain-model.md`
-- [ ] T023 [US1] Implement the Static Data Loader, years of experience and resume assembly in `src/resume_tailor/assembly.py` (depends on T021, T022)
-- [ ] T024 [P] [US1] Create the `classic` template and its manifest (version, supported sections, page limit) in `src/resume_tailor/rendering/templates/classic/`
-- [ ] T025 [US1] Implement escaping, date formatting and template rendering in `src/resume_tailor/rendering/latex.py` (depends on T024)
-- [ ] T026 [P] [US1] Implement compilation with Tectonic, log checks and page counting in `src/resume_tailor/rendering/pdf.py`, following research.md R10
-- [ ] T027 [US1] Implement the number warning and the review report in `src/resume_tailor/reports.py`, including a notice that wording is not automatically verified
-- [ ] T028 [US1] Implement run folders, metadata and result files in `src/resume_tailor/runs.py`; never overwrite an earlier run, and keep completed files when a run fails
-- [ ] T029 [US1] Implement configuration loading and the `render` command in `src/resume_tailor/cli.py`, following `contracts/cli.md` (depends on T023, T025, T026, T027, T028)
-- [ ] T030 [US1] Run quickstart scenario 1 with `examples/content.yaml`, inspect the PDF by eye, and fix template problems in `src/resume_tailor/rendering/templates/classic/`
+- [ ] T022 [P] [US1] Implement KB loading, validation and the snapshot ID in `src/resume_tailor/kb.py`, following `contracts/knowledge-base.md`
+- [ ] T023 [P] [US1] Implement section policies and job ordering in `src/resume_tailor/selection.py`, following the selection rules in `docs/domain-model.md`
+- [ ] T024 [US1] Implement the Static Data Loader, years of experience and resume assembly in `src/resume_tailor/assembly.py` (depends on T022, T023)
+- [ ] T025 [P] [US1] Create the `classic` template and its manifest (version, supported sections, page limit) in `src/resume_tailor/rendering/templates/classic/`
+- [ ] T026 [US1] Implement escaping, date formatting and template rendering in `src/resume_tailor/rendering/latex.py` (depends on T025)
+- [ ] T027 [P] [US1] Implement compilation with Tectonic, log checks and page counting in `src/resume_tailor/rendering/pdf.py`, following research.md R10
+- [ ] T028 [US1] Implement the number warning and the review report in `src/resume_tailor/reports.py`, including a notice that wording is not automatically verified
+- [ ] T029 [US1] Implement run folders, metadata and result files in `src/resume_tailor/runs.py`; never overwrite an earlier run, and keep completed files when a run fails
+- [ ] T030 [US1] Implement configuration loading, the configuration and KB folder checks, and the `render` command in `src/resume_tailor/cli.py`, following `contracts/cli.md` and the setup checks in `docs/stage-contracts.md` (depends on T024, T026, T027, T028, T029)
+- [ ] T031 [US1] Run quickstart scenario 1 with `examples/content.yaml`, inspect the PDF by eye, and fix template problems in `src/resume_tailor/rendering/templates/classic/`
 
 **Checkpoint**: The user can build a resume from their own data and wording
 
@@ -94,22 +95,22 @@ description: "Task list for tailoring a resume to a job description"
 
 > Write these first and confirm they fail
 
-- [ ] T031 [P] [US2] Create a fake LLM client in `tests/fakes.py` that returns prepared replies and records every request
-- [ ] T032 [P] [US2] Test the LLM adapter in `tests/unit/test_llm_client.py`: request settings, truncated and invalid replies, the three-attempt limit, authentication failure without retry, timeouts, and a key that never appears in errors or logs
-- [ ] T033 [US2] Test decomposition and ranking in `tests/unit/test_fit_stages.py`: label-to-priority conversion and limits, empty job descriptions, empty matches, zero scores dropped, unknown IDs rejected, splitting after truncation without skipping achievements, and coverage verdicts (depends on T031)
-- [ ] T034 [US2] Test the `fit` command in `tests/integration/test_fit_command.py`: one verdict per requirement, missing requirements shown, evidence from several employers, files and exit codes in `contracts/cli.md`, and no contact detail in any request (depends on T031)
+- [ ] T032 [P] [US2] Create a fake LLM client in `tests/fakes.py` that returns prepared replies and records every request
+- [ ] T033 [P] [US2] Test the LLM adapter in `tests/unit/test_llm_client.py`: request settings, truncated and invalid replies, the three-attempt limit, the validation error included after an invalid reply, authentication failure without retry, timeouts, and a key that never appears in errors or logs
+- [ ] T034 [US2] Test decomposition and ranking in `tests/unit/test_fit_stages.py`: label-to-priority conversion and limits, empty job descriptions, empty matches, zero scores dropped, unknown IDs rejected, immediate splitting after truncation or a timeout without skipping achievements, the two-split limit, and coverage verdicts (depends on T032)
+- [ ] T035 [US2] Test the `fit` command in `tests/integration/test_fit_command.py`: one verdict per requirement, missing requirements shown, evidence from several employers, files and exit codes in `contracts/cli.md`, `MISSING_API_KEY` without a run folder, a missing job description file, and no contact detail in any request (depends on T032)
 
 ### Implementation for User Story 2
 
-- [ ] T035 [US2] Implement the LiteLLM adapter in `src/resume_tailor/llm/client.py`, following `contracts/llm.md`
-- [ ] T036 [P] [US2] Write the decomposition and ranking prompts in `src/resume_tailor/llm/prompts/`, with untrusted text delimited and an explicit empty answer for ranking (research.md R5, R6)
-- [ ] T037 [US2] Implement decomposition, ranking and coverage in `src/resume_tailor/llm/stages.py` (depends on T035, T036)
-- [ ] T038 [US2] Implement the fit graph in `src/resume_tailor/workflow.py`, with ranking fan-out limited by `max_concurrency` and time recorded per stage (depends on T037)
-- [ ] T039 [US2] Add the fit report to `src/resume_tailor/reports.py`
-- [ ] T040 [US2] Add the `fit` command to `src/resume_tailor/cli.py`, with progress on standard error (depends on T038, T039)
-- [ ] T041 [P] [US2] Write three synthetic job descriptions in `examples/jobs/`: `python-backend.txt` (with an embedded instruction and one requirement without evidence), `multi-agent-ai.txt` and `ml-platform.txt`
-- [ ] T042 [US2] Add an opt-in real-model test in `tests/llm/test_fit_real.py`: valid output, the embedded instruction ignored, and the planted gap reported as missing (depends on T040, T041)
-- [ ] T043 [US2] List the must-haves of the three sample jobs by hand, compare them with real fit reports, and record the results in `specs/001-tailor-resume/evaluation.md`; revise the prompts in `src/resume_tailor/llm/prompts/` if fewer than 90% are found (SC-006)
+- [ ] T036 [US2] Implement the LiteLLM adapter in `src/resume_tailor/llm/client.py`, following `contracts/llm.md`
+- [ ] T037 [P] [US2] Write the decomposition and ranking prompts in `src/resume_tailor/llm/prompts/`, with untrusted text delimited and an explicit empty answer for ranking (research.md R5, R6)
+- [ ] T038 [US2] Implement decomposition, ranking and coverage in `src/resume_tailor/llm/stages.py` (depends on T036, T037)
+- [ ] T039 [US2] Implement the fit graph in `src/resume_tailor/workflow.py`, with ranking fan-out limited by `max_concurrency` and time recorded per stage (depends on T038)
+- [ ] T040 [US2] Add the fit report to `src/resume_tailor/reports.py`
+- [ ] T041 [US2] Add the `fit` command to `src/resume_tailor/cli.py`, with the API key check and progress on standard error (depends on T039, T040)
+- [ ] T042 [P] [US2] Write three synthetic job descriptions in `examples/jobs/`: `python-backend.txt` (with an embedded instruction and one requirement without evidence), `multi-agent-ai.txt` and `ml-platform.txt`. Draft the must-have list of each in `specs/001-tailor-resume/evaluation.md` for the user to approve
+- [ ] T043 [US2] **Stop until the user approves the must-have lists from T042.** Then add an opt-in real-model test in `tests/llm/test_fit_real.py`: valid output, the embedded instruction ignored, and the planted gap reported as missing (depends on T041, T042)
+- [ ] T044 [US2] Compare the approved must-have lists with real fit reports for the three sample jobs and record the results in `specs/001-tailor-resume/evaluation.md`; revise the prompts in `src/resume_tailor/llm/prompts/` if fewer than 90% are found (SC-006) (depends on T043)
 
 **Checkpoint**: The user can judge a job before applying
 
@@ -125,20 +126,20 @@ description: "Task list for tailoring a resume to a job description"
 
 > Write these first and confirm they fail
 
-- [ ] T044 [P] [US3] Test achievement selection in `tests/unit/test_achievement_selection.py`: at least one bullet per job, overall bullets, both budget limits, a budget smaller than the number of jobs, unverified matches ignored, ties, and repeatable results
-- [ ] T045 [P] [US3] Test the writing stages in `tests/unit/test_writing_stages.py`: matched requirements included, "not recorded" for a missing result, no requirements for overall bullets, title fallback, titles and skills limited to allowed values, citations assigned by code, and no contact details in requests
-- [ ] T046 [P] [US3] Test the `tailor` command in `tests/integration/test_tailor_command.py`: all output files, every job present, no targeted bullet or skill based on missing or unverified evidence, a number warning, an LLM failure partway through, and a job description with no usable evidence
-- [ ] T047 [P] [US3] Test correction in `tests/integration/test_edit_and_render.py`: after editing one bullet in `content.yaml`, only that text changes in `resume.tex` and no LLM request is made
+- [ ] T045 [P] [US3] Test achievement selection in `tests/unit/test_achievement_selection.py`: at least one bullet per job, overall bullets, both budget limits, a budget smaller than the number of jobs, unverified matches ignored, ties, and repeatable results
+- [ ] T046 [P] [US3] Test the writing stages in `tests/unit/test_writing_stages.py`: bullets given matched requirements only, summary and headline given all requirements, "not recorded" for a missing result, no requirements for overall bullets, title fallback, titles and skills limited to allowed values, recorded skills named by a requirement always included even when the match is unverified or the LLM omits them, citations assigned by code, and no contact details in requests
+- [ ] T047 [P] [US3] Test the `tailor` command in `tests/integration/test_tailor_command.py`: all output files, every job present, no targeted bullet based on missing or unverified evidence, no skill that is not recorded, a number warning, an LLM failure partway through, and a job description with no usable evidence
+- [ ] T048 [P] [US3] Test correction in `tests/integration/test_edit_and_render.py`: after editing one bullet in `content.yaml`, only that text changes in `resume.tex` and no LLM request is made
 
 ### Implementation for User Story 3
 
-- [ ] T048 [US3] Implement achievement selection in `src/resume_tailor/selection.py`, following stage 4a in `docs/stage-contracts.md`
-- [ ] T049 [P] [US3] Write the title, bullet, skills, summary and headline prompts in `src/resume_tailor/llm/prompts/`, starting from the tested wording described in research.md R4
-- [ ] T050 [US3] Implement the writing stages in `src/resume_tailor/llm/stages.py`, following `contracts/llm.md` (depends on T049)
-- [ ] T051 [US3] Extend the graph in `src/resume_tailor/workflow.py` with selection, writing, assembly, rendering and compilation (depends on T048, T050)
-- [ ] T052 [US3] Add the `tailor` command to `src/resume_tailor/cli.py` and save `content.yaml` before assembly, so generated text survives a later failure (depends on T051)
-- [ ] T053 [US3] Add an opt-in real-model test in `tests/llm/test_tailor_real.py` that completes a run and checks citations and output files (depends on T052)
-- [ ] T054 [US3] Run the three sample jobs, compare every bullet with its sources, and record unsupported claims, warnings and run times in `specs/001-tailor-resume/evaluation.md`; revise the prompts in `src/resume_tailor/llm/prompts/` where needed (SC-007, SC-008)
+- [ ] T049 [US3] Implement achievement selection in `src/resume_tailor/selection.py`, following stage 4a in `docs/stage-contracts.md`
+- [ ] T050 [P] [US3] Write the title, bullet, skills, summary and headline prompts in `src/resume_tailor/llm/prompts/`, starting from the tested wording described in research.md R4
+- [ ] T051 [US3] Implement the writing stages in `src/resume_tailor/llm/stages.py`, following `contracts/llm.md` (depends on T050)
+- [ ] T052 [US3] Extend the graph in `src/resume_tailor/workflow.py` with selection, writing, assembly, rendering and compilation (depends on T049, T051)
+- [ ] T053 [US3] Add the `tailor` command to `src/resume_tailor/cli.py` with the same API key check, and save `content.yaml` before assembly, so generated text survives a later failure (depends on T052)
+- [ ] T054 [US3] Add an opt-in real-model test in `tests/llm/test_tailor_real.py` that completes a run and checks citations and output files (depends on T053)
+- [ ] T055 [US3] Run the three sample jobs, compare every bullet, summary and headline with its sources, correct unsupported claims in `content.yaml` and render again, time one more run with `examples/resume-tailor-50.yaml`, and record unsupported claims before and after correction, warnings and run times in `specs/001-tailor-resume/evaluation.md`, marking SC-008 as missed if the 50-achievement run takes more than 5 minutes; revise the prompts in `src/resume_tailor/llm/prompts/` and the output token limits where needed (SC-007, SC-008)
 
 **Checkpoint**: The full workflow works end to end
 
@@ -146,10 +147,10 @@ description: "Task list for tailoring a resume to a job description"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T055 [P] Update `README.md` with installation, setup, the three commands, how to create a real KB, and a note to check the proxy's prompt logging first
-- [ ] T056 [P] Test in `tests/unit/test_error_codes.py` that every error code is raised by at least one test and has a readable message (SC-009)
-- [ ] T057 Compare `docs/` with the finished behavior and correct any differences
-- [ ] T058 Run every scenario in `specs/001-tailor-resume/quickstart.md` from a clean checkout, along with `uv run pytest` and `uv run ruff check`
+- [ ] T056 [P] Update `README.md` with installation, setup, the three commands, how to create a real KB, and a note to check the proxy's prompt logging first
+- [ ] T057 [P] Test in `tests/unit/test_error_codes.py` that every error code is raised by at least one test and has a readable message (SC-009)
+- [ ] T058 Compare `docs/` with the finished behavior and correct any differences
+- [ ] T059 Run every scenario in `specs/001-tailor-resume/quickstart.md` from a clean checkout, along with `uv run pytest` and `uv run ruff check`
 
 ---
 
@@ -162,22 +163,22 @@ Setup → Foundational → US1 → US2 → US3 → Polish
 ```
 
 - **US1** depends only on Phase 2.
-- **US2** needs T021 (KB loading) and T028–T029 (run folders and CLI) from US1. Its LLM work (T031, T032, T035, T036, T041) can start after Phase 2.
+- **US2** needs T022 (KB loading) and T029–T030 (run folders and CLI) from US1. Its LLM work (T032, T033, T036, T037, T042) can start after Phase 2.
 - **US3** depends on US1 and US2.
-- T043 comes before US3: missed requirements would weaken everything built on them.
+- T044 comes before US3: missed requirements would weaken everything built on them.
 
 ### Within Each Story
 
 - Tests are written first and fail before implementation.
-- Tasks that change the same file run in order: `selection.py` (T022, T048), `stages.py` (T037, T050), `workflow.py` (T038, T051), `reports.py` (T027, T039), `cli.py` (T029, T040, T052).
+- Tasks that change the same file run in order: `selection.py` (T023, T049), `stages.py` (T038, T051), `workflow.py` (T039, T052), `reports.py` (T028, T040), `cli.py` (T030, T041, T053).
 
 ### Parallel Opportunities
 
 - **Phase 2**: T004–T007 together, then T010 and T011 once T009 is done.
-- **US1**: tests T014–T020 together; then T021, T022, T024 and T026.
-- **US2**: T031 and T032 together; T036 and T041 alongside T035.
-- **US3**: tests T044–T047 together; T048 alongside T049.
-- **Real-model tasks** (T042, T043, T053, T054) should not overlap, because the model handles one request at a time.
+- **US1**: tests T014–T021 together; then T022, T023, T025 and T027.
+- **US2**: T032 and T033 together; T037 and T042 alongside T036.
+- **US3**: tests T045–T048 together; T049 alongside T050.
+- **Real-model tasks** (T043, T044, T054, T055) should not overlap, because the model handles one request at a time.
 
 ## Parallel Example: User Story 1
 
@@ -192,7 +193,7 @@ T017 Renderer tests in tests/unit/test_latex.py
 
 ### MVP First
 
-1. Complete Phases 1–3 (T001–T030).
+1. Complete Phases 1–3 (T001–T031).
 2. **Stop and validate**: build a resume from the synthetic data, then try real data. Nothing is sent to an LLM at this stage.
 
 ### Incremental Delivery

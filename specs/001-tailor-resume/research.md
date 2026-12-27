@@ -38,7 +38,8 @@ Findings marked **measured** come from short tests on the development machine wi
 
 - **Decision**: Tell the model to return an empty list when nothing is relevant. Set an output token limit and a timeout on every call. Treat a truncated reply as invalid.
 - **Rationale**: **Measured**: for a requirement with no evidence, the first prompt timed out after 50 seconds, listing irrelevant achievements with a score of 0. The revised prompt returned an empty list in 2 seconds.
-- **Retry rule**: up to three attempts. If a ranking reply is truncated or times out, the achievements are split into two halves and ranked separately, so none is silently skipped. Zero-score matches count as irrelevant.
+- **Limits**: set per stage in the [LLM contract](contracts/llm.md). **Measured**: about 33 tokens per second, with complete replies of up to 298 tokens for decomposition, 655 for ranking and 190 for a bullet. At that speed every limit fits within the 90-second timeout. Skills, summary, title and headline replies were not measured.
+- **Retry rule**: up to three attempts, with the validation error included after an invalid reply, because repeated prompts at temperature 0 gave identical answers in testing. A ranking call that is truncated or times out is split at once instead of repeated, at most twice (halves, then quarters), so none is silently skipped. Three 90-second timeouts would otherwise use 4.5 of the 5 minutes. Zero-score matches count as irrelevant.
 
 ## R6. Requirement priority
 

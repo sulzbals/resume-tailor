@@ -100,7 +100,7 @@ tests/
 
 | Risk | Response |
 |---|---|
-| The model overstates a parallel or invents a detail | Check wording on the sample jobs early in Story 3; unsupported numbers are flagged; the user reviews the rest and corrects the content file |
+| The model overstates a parallel or invents a detail | Check wording on the sample jobs at the end of Story 3 (T055) and revise the prompts if needed; unsupported numbers are flagged; the user reviews the rest and corrects the content file |
 | Decomposition misses requirements | Measure SC-006 on the three sample jobs before starting Story 3 |
 | Runs exceed 5 minutes | Record time per stage; shorten ranking rationales first |
 | The proxy logs prompts | The user checks its logging before using real data |

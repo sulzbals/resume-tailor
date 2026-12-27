@@ -19,6 +19,8 @@ The configuration shape is `RunConfig` in the [domain model](../../../docs/domai
 
 ## Output
 
+The configuration, KB folder and API key are [checked first](../../../docs/stage-contracts.md#setup-checks). If a check fails, no run folder is created.
+
 Each run creates a new folder, `<output>/<run_id>/`. Existing runs are never overwritten.
 
 | File | `tailor` | `fit` | `render` | Content |
@@ -39,7 +41,7 @@ Standard output lists the created files. Progress, warnings and errors go to sta
 | Code | Meaning |
 |---|---|
 | 0 | Succeeded, possibly with warnings |
-| 1 | The run failed. On page overflow, the PDF is still written |
+| 1 | A setup check or the run failed. On page overflow, the PDF is still written |
 | 2 | Invalid command-line usage |
 
 ## Content file

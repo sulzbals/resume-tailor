@@ -4,10 +4,11 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 
 ## Every call
 
-- Temperature 0, a strict JSON schema, an output token limit and a timeout.
+- Temperature 0, a strict JSON schema, the output token limit for its stage and a timeout.
 - System and user messages are separate. Untrusted text appears only in the user message, inside delimiters.
 - A reply is invalid if it is truncated, fails the schema, or uses an ID or value that was not supplied.
-- At most three attempts, then `LLM_OUTPUT_INVALID`. Connection, authentication and timeout failures end as `LLM_REQUEST_FAILED`. Authentication failures are not retried.
+- At most three attempts per call. After an invalid reply, the next attempt includes the validation error so the model can correct it. After a connection failure or timeout, the same request is sent again. Ranking handles truncation and timeouts differently (see below).
+- When attempts run out, an invalid or truncated reply ends as `LLM_OUTPUT_INVALID`; a connection failure or timeout ends as `LLM_REQUEST_FAILED`. Authentication failures are not retried and also end as `LLM_REQUEST_FAILED`.
 - Contact details are never sent.
 
 ## Calls by stage
@@ -23,8 +24,10 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 | 7. Headline | 1 | Requirements, selected achievements, titles | Yes | Text and achievement IDs |
 
 - Only decomposition receives the raw job description. Later stages receive the extracted requirements, still marked as untrusted.
+- Output token limits are fixed in code: decomposition 2,000; ranking 1,500 per call; bullet 600; skills 1,000; summary 600; title 300; headline 300. These are starting values, to adjust if replies are cut off.
+- "Requirements" in the table means all of them, including those with no evidence. "Matched requirements" means only those with direct or transferable evidence.
 - Overall bullets receive no requirements, since none matched.
 - Writing prompts allow explicit parallels, require every activity, tool, number and result to come from the achievements, and state when a result is not recorded.
 - Skill group names are limited to 40 characters.
 - Code, not the LLM, assigns requirement IDs, priorities, bullet citations and the achievement IDs for each skill.
-- If ranking is truncated or times out, the achievements are split in half and ranked in two calls. Each half has its own three attempts, and a single achievement is never split.
+- If a ranking call is truncated or times out, it is not repeated. Its achievements are split in half at once and ranked in two calls, each with its own three attempts for other failures. Splitting happens at most twice (halves, then quarters). If a quarter, or a call with a single achievement, is still truncated or times out, the run stops with the matching error code and names the stage. No achievement is ever skipped.

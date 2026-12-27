@@ -66,15 +66,17 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 
 1. **Given** a job description and a valid profile, **When** the user runs the tool, **Then** they receive a PDF, a fit report and a review report.
 2. **Given** a job with no direct or transferable evidence, **When** the resume is produced, **Then** the job appears with one concise bullet on its overall achievements.
-3. **Given** a requirement that is missing or unverified, **When** the resume is produced, **Then** no skill or targeted bullet is based on it.
-4. **Given** any generated bullet, summary or headline, **When** the user opens the review report, **Then** they see its text beside its source achievements.
-5. **Given** the language model remains unavailable or returns unusable output after retries, **When** the run ends, **Then** the user sees which step failed and no resume is presented as complete.
-6. **Given** a finished run with a badly worded bullet, **When** the user edits the saved text and rebuilds, **Then** they receive a new PDF and review report with their wording, all other text unchanged, and no language model used.
-7. **Given** a bullet containing a number absent from its cited achievements, **When** the resume is produced, **Then** the run still succeeds, with a warning that names the bullet and the number.
+3. **Given** a requirement that is missing or unverified, **When** the resume is produced, **Then** no targeted bullet is based on it.
+4. **Given** a requirement that names a skill recorded in the user's achievements, **When** the resume is produced, **Then** the skills section includes that skill, however the match was judged.
+5. **Given** any generated bullet, summary or headline, **When** the user opens the review report, **Then** they see its text beside its source achievements.
+6. **Given** the language model remains unavailable or returns unusable output after retries, **When** the run ends, **Then** the user sees which step failed and no resume is presented as complete.
+7. **Given** a finished run with a badly worded bullet, **When** the user edits the saved text and rebuilds, **Then** they receive a new PDF and review report with their wording, all other text unchanged, and no language model used.
+8. **Given** a bullet containing a number absent from its cited achievements, **When** the resume is produced, **Then** the run still succeeds, with a warning that names the bullet and the number.
 
 ### Edge Cases
 
-- **Empty job description, or one with no identifiable requirements**: the run fails with an explanation.
+- **Missing or invalid configuration, missing career data folder, or missing language model key**: the command stops before any work starts and names what to fix. Building from prepared text does not need the key.
+- **Missing or empty job description, or one with no identifiable requirements**: the run fails with an explanation.
 - **No usable evidence for any requirement**: the resume is still produced, using overall bullets, with a prominent warning.
 - **More jobs than allowed bullets**: the run fails and asks the user to raise the limit. No job is dropped.
 - **Special characters in names, links or titles**: they appear correctly in the PDF.
@@ -109,7 +111,7 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - **FR-011**: System MUST write one concise bullet on a job's overall achievements when that job has no direct or transferable evidence.
 - **FR-012**: System MUST write bullets that emphasize what matters for the job and MAY draw explicit parallels between related experience and a requirement. It MUST NOT present the requirement itself as something the user did.
 - **FR-013**: System MUST use only job titles that the user approved for that job.
-- **FR-014**: System MUST include only skills recorded on the achievements cited for them.
+- **FR-014**: System MUST include only skills recorded on the achievements cited for them, and MUST include every recorded skill that a requirement names, however the match was judged.
 - **FR-015**: System MUST generate a headline and summary that cite supporting achievements.
 - **FR-016**: Users MUST be able to choose education and publication records: all, specific records, or the most recent.
 - **FR-017**: Users MUST be able to disable the contact, education and publications sections and set the section order.
@@ -154,8 +156,8 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - **SC-003**: 100% of jobs in the career data appear in every resume, each with at least one bullet.
 - **SC-004**: 100% of extracted requirements appear in the fit report with exactly one verdict.
 - **SC-005**: Producing a resume twice from the same career data, prepared content and settings gives identical typeset source.
-- **SC-006**: For three contrasting sample job descriptions, at least 90% of the must-have requirements identified by a human reviewer appear in the fit report.
-- **SC-007**: For those samples, manual review finds no unsupported number, technology, title or scope claim in the final resumes.
+- **SC-006**: For three contrasting sample job descriptions, at least 90% of the must-have requirements on a list approved by the user appear in the fit report. The list is approved before the model is run on those samples.
+- **SC-007**: For those samples, no unsupported number, technology, title or scope claim remains after the user has reviewed and corrected the text. The number of unsupported claims found before correction is recorded for each resume.
 - **SC-008**: A user with up to 50 achievements receives a tailored resume within 5 minutes of starting a run.
 - **SC-009**: Every documented failure condition produces a message naming the cause and affected record or step.
 

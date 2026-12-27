@@ -48,4 +48,4 @@ Edit one bullet's `text` in the run's `content.yaml`, stop the proxy, and render
 
 ## 5. Quality review (SC-006 to SC-008)
 
-Run scenario 3 for the three sample jobs: Python backend, multi-agent AI and ML platform. For each, list the must-haves by hand and record how many the fit report found, any unsupported claims, and the run time.
+Run scenario 3 for the three sample jobs: Python backend, multi-agent AI and ML platform. For each, use the must-have list the user approved before the model was run, and record how many the fit report found, the unsupported claims in the bullets, summary and headline, and the run time. Correct those claims in `content.yaml`, render again, and confirm that none remain. Then time one run of a sample job with `examples/resume-tailor-50.yaml`, which uses a 50-achievement profile. The 5-minute target applies to that run.

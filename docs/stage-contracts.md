@@ -11,7 +11,7 @@ All operations return typed results or a structured `RunError`. Types and error 
 | **3. Achievement ranking** | Yes | Requirements + candidate achievements | `FitReport` | Every requirement gets one coverage verdict |
 | **4a. Achievement selection** | No | `FitReport`, achievements, `BulletBudget` | `BulletPlan[]` | Every experience gets at least one bullet |
 | **4b. Experience writing** | Yes | Bullets: `BulletPlan[]`, cited achievements, matched requirements. Titles: requirements, allowed titles | `GeneratedExperienceContent[]` | One bullet per plan; title is allowed |
-| **5. Skills writing** | Yes | Requirements, `FitReport`, eligible skills with achievement IDs | `SkillGroup[]` | Only eligible skills appear |
+| **5. Skills writing** | Yes | Requirements, `FitReport`, eligible skills with achievement IDs | `SkillGroup[]` | Only eligible skills appear; those a requirement names always do |
 | **6. Summary writing** | Yes | Requirements, selected achievements, displayed titles, calculated years of experience | `GroundedText` | Cites achievements; no invented tenure |
 | **7. Headline writing** | Yes | Requirements, selected achievements, displayed titles | `GroundedText` | Cites achievements; truthful title |
 | **8. LaTeX generation** | No | Validated `ResumeDocument`, template | `.tex` + diagnostics | No wording decisions |
@@ -27,17 +27,29 @@ All operations return typed results or a structured `RunError`. Types and error 
 
 **Execution dependencies:** KB loading runs first. The Static Data Loader may then run concurrently with stages 1–7 on the same snapshot. Assembly needs both paths; stage 8 consumes only the assembled document.
 
+## Setup checks
+
+These run before any other work. A failure stops the command without creating a run folder or calling the LLM.
+
+| Code | Cause |
+|---|---|
+| `INVALID_CONFIG` | The configuration file is missing, unreadable, not valid YAML or does not match `RunConfig`. Mistakes in section policies return `INVALID_POLICY` instead |
+| `KB_NOT_FOUND` | The configured KB folder does not exist |
+| `MISSING_API_KEY` | `LITELLM_API_KEY` is not set. Checked for `tailor` and `fit` only |
+
+Each message names the file, folder or variable to fix.
+
 ## Rules for all LLM stages
 
 - Contact details are never sent to the LLM.
-- Writing stages receive the requirements matched to their achievements, not the raw JD ([ADR-004](decisions/004-llm-access-and-job-aware-writing.md)).
+- No writing stage receives the raw JD. Bullet writing receives the requirements matched to its achievements; the title, skills, summary and headline stages receive all requirements ([ADR-004](decisions/004-llm-access-and-job-aware-writing.md)).
 - JD text is passed as delimited, untrusted data. Instructions inside it are not followed.
 - Prompts forbid any employer, number, technology or scope absent from the cited achievements.
-- Output must parse into the declared type and reference only IDs supplied to that stage. Invalid output gets a bounded retry, then `LLM_OUTPUT_INVALID`. Exhausted provider errors give `LLM_REQUEST_FAILED`.
+- Output must parse into the declared type and reference only IDs supplied to that stage. Invalid output gets a bounded retry that includes the validation error, then `LLM_OUTPUT_INVALID`. Exhausted provider errors give `LLM_REQUEST_FAILED`.
 
 ## Stage 1: decomposition
 
-An empty JD, or one with no identifiable requirements, returns `INVALID_JOB_DESCRIPTION`.
+A missing, unreadable or empty JD, or one with no identifiable requirements, returns `INVALID_JOB_DESCRIPTION`.
 
 The LLM labels each requirement's importance. Code converts critical, high, medium and low to priority 5, 4, 3 and 1, then keeps must-haves at 4 or above and nice-to-haves at 2 or below.
 
@@ -57,7 +69,7 @@ In the MVP this is a pass-through: every achievement is a candidate for every re
 
 ## Stage 4a: selection
 
-Only direct and transferable matches count. Unverified matches appear in the fit report and never justify a targeted bullet or skill.
+Only direct and transferable matches count. Unverified matches appear in the fit report and never justify a targeted bullet. Skills follow their own rule (Stage 5).
 
 1. Value each match as `priority × relevance_score × factor`, with a factor of 1.0 for direct and 0.6 for transferable. These factors are starting values to tune through evaluation.
 2. Reserve one bullet per experience: its highest-value achievement or, if it has no usable match, an **overall** bullet.
@@ -75,7 +87,11 @@ An **overall** bullet uses the experience's first achievement in KB order as pri
 
 ## Stage 5: skills
 
-Eligible skills are the `technologies` and `competencies` recorded on any KB achievement. The LLM chooses, orders and groups them; code rejects unknown names and attaches the achievement IDs. Render mode checks each name against its cited achievements.
+Eligible skills are the `technologies` and `competencies` recorded on any KB achievement. The LLM chooses, orders and groups them; code rejects unknown names and attaches the achievement IDs.
+
+The user's records decide, not the match verdict: a recorded skill that a requirement names is always included. Code finds these names in the requirement's `description` and `technologies` (whole words, ignoring case) and appends any the LLM left out to the last group, or to a group named "Skills" if there is none. A skill that is not recorded is never added, even if the job asks for it.
+
+Render mode checks each name against its cited achievements.
 
 ## Static Data Loader contract
 

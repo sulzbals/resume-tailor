@@ -283,6 +283,10 @@ class ResumeDocument(StrictModel):
 
 # --- Run outcome ---
 class ErrorCode(str, Enum):
+    # Setup, checked before a run starts
+    INVALID_CONFIG = 'INVALID_CONFIG'
+    KB_NOT_FOUND = 'KB_NOT_FOUND'
+    MISSING_API_KEY = 'MISSING_API_KEY'
     # Input and KB
     INVALID_JOB_DESCRIPTION = 'INVALID_JOB_DESCRIPTION'
     INVALID_CONTENT_FILE = 'INVALID_CONTENT_FILE'
