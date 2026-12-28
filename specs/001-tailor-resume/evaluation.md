@@ -108,6 +108,21 @@ The three claims, corrected in `content.yaml` and rendered again without the mod
 
 No invented number or technology was found in these three resumes. All of them fit on one page.
 
+### Repeated from a clean checkout
+
+On 2026-12-28, every scenario in [quickstart.md](quickstart.md) was run from a fresh clone. For scenario 4, the proxy was not stopped; the key was removed and the configuration pointed at a closed port.
+
+| Job | Must-haves found | Unsupported before correction | After correction | Model time |
+|---|---|---|---|---|
+| `python-backend.txt` | 6 of 6 | 2 | 0 | 115 s |
+| `multi-agent-ai.txt` | 7 of 7 | 0 | 0 | not comparable |
+| `ml-platform.txt` | 8 of 8 | 0 | 0 | not comparable |
+| `ml-platform.txt`, 50 achievements | not counted | not counted | not corrected | 217 s |
+
+The second and third jobs ran at the same time, which slowed both. The two unsupported claims were the same kinds as before: "mentoring juniors", and "deployment time" for the time to create an environment. Claude made the comparison and corrections again.
+
+In this run, the fit report called "Mentor two junior engineers" missing although "Mentoring" is recorded. The skill was still listed on the resume, because code adds every recorded skill that a requirement names.
+
 ### 50 achievements
 
 **SC-008: met.** The ML platform job, the slowest of the three, took 3 min 38 s with `examples/resume-tailor-50.yaml`. An earlier run with the previous prompts took 4 min 27 s, so the margin under 5 minutes can be as small as half a minute.

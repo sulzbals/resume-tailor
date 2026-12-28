@@ -69,7 +69,7 @@ The MVP exposes only the CLI. MCP and the evaluation runner are later additions.
 2. Stage 1 decomposes the JD.
 3. Stage 2 supplies candidates (all achievements in the MVP); stage 3 fans out over requirements, then aggregates evidence scores.
 4. Stage 4 selects achievements in code and writes bullets; stages 5–7 write skills, summary and headline.
-5. The **Static Data Loader** loads contact, education, publication and employment metadata and applies deterministic selections. It may run in parallel with dynamic stages after the KB snapshot is fixed.
+5. The **Static Data Loader** loads contact, education, publication and employment metadata and applies deterministic selections. It runs after the text is written, on the same snapshot.
 6. The **Resume Assembler** merges both paths and validates the final object.
 7. Stage 8 renders LaTeX; stage 9 compiles and checks constraints.
 

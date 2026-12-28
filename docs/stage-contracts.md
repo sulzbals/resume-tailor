@@ -25,7 +25,7 @@ All operations return typed results or a structured `RunError`. Types and error 
 | **Static Data Loader** | KB snapshot, `SectionPolicies` | `SelectedCanonicalData` | Records are copied, not rewritten; selection is repeatable |
 | **Resume Assembly** | `GeneratedContent`, `SelectedCanonicalData`, achievements (to check skills), run config, template | `ResumeDocument` | No missing or extra records; section order valid |
 
-**Execution dependencies:** KB loading runs first. The Static Data Loader may then run concurrently with stages 1–7 on the same snapshot. Assembly needs both paths; stage 8 consumes only the assembled document.
+**Execution dependencies:** KB loading runs first. The Static Data Loader does not depend on stages 1–7; it currently runs after them, on the same snapshot. Assembly needs both paths; stage 8 consumes only the assembled document.
 
 ## Setup checks
 
@@ -33,7 +33,7 @@ These run before any other work. A failure stops the command without creating a 
 
 | Code | Cause |
 |---|---|
-| `INVALID_CONFIG` | The configuration file is missing, unreadable, not valid YAML or does not match `RunConfig`, or it names an unknown template. Mistakes in section policies return `INVALID_POLICY` instead |
+| `INVALID_CONFIG` | The configuration file is missing, unreadable, not valid YAML or does not match `RunConfig`, or it names an unknown template. Values in the section policies that do not match `RunConfig` return `INVALID_POLICY` instead |
 | `KB_NOT_FOUND` | The configured KB folder does not exist |
 | `MISSING_API_KEY` | `LITELLM_API_KEY` is not set. Checked for `tailor` and `fit` only |
 

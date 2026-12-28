@@ -27,7 +27,7 @@ LLM reply shapes are private to the LLM stages and are not domain types. For exa
 
 ## Constrained fields
 
-Tasks cite these names. The constraints themselves are defined once, in the [domain model contracts](../../docs/domain-model.md#illustrative-pydantic-contracts).
+Tasks cite these names. The constraints themselves are defined once, in the [domain model contracts](../../docs/domain-model.md#pydantic-contracts).
 
 | Group | Fields |
 |---|---|

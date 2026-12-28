@@ -9,11 +9,11 @@ flowchart TD
     KB[("External Career KB")] --> Load["KB loading + validation"]
     Load --> Snap["Immutable KB snapshot"]
     JD["Job Description"] --> S1["1. JD Decomposition"]
-    Snap --> S1
     S1 --> S2["2. Achievement Retrieval (MVP: all achievements)"]
+    Snap --> S2
     S2 --> S3["3. Achievement Ranking (fan-out)"]
     S3 --> S4a["4a. Achievement Selection (deterministic)"]
-    S4a --> S4b["4b. Experience Writing"]
+    S4a --> S4b["4b. Experience Writing (fan-out)"]
     S4b --> S5["5. Skills Writing"]
     S5 --> S6["6. Summary Writing"]
     S6 --> S7["7. Headline Writing"]
@@ -35,35 +35,31 @@ flowchart TD
 - **Resume Assembly** joins both paths and validates a complete `ResumeDocument`.
 - Stage **8** renders `.tex`; stage **9** compiles the PDF and checks constraints.
 
-## Graph state (illustrative)
+## Graph state
 
-Types are defined in the [domain model](domain-model.md).
+The graph in `src/resume_tailor/workflow.py` keeps only what one stage passes to another. Types are defined in the [domain model](domain-model.md).
 
 ```python
-class TailoringState(TypedDict, total=False):
-    request: RunRequest
-    metadata: RunMetadata
-    profile: CareerProfile
+class State(TypedDict, total=False):
     requirements: list[JobRequirement]
-    candidate_ids: dict[str, list[str]]  # requirement ID -> achievement IDs
     matches: Annotated[list[EvidenceMatch], operator.add]
     fit_report: FitReport
-    bullet_plans: list[BulletPlan]
-    generated_content: GeneratedContent
-    selected_canonical_data: SelectedCanonicalData
-    resume_document: ResumeDocument
-    tex_path: str
-    pdf_path: str
-    page_count: int
-    warnings: Annotated[list[str], operator.add]
-    errors: Annotated[list[RunError], operator.add]
+    # Only set when tailoring
+    plans: list[BulletPlan]
+    written: Annotated[list[GeneratedExperienceContent], operator.add]
+    skill_groups: list[SkillGroup]
+    summary: GroundedText
+    headline: GroundedText
 ```
+
+The job description, KB snapshot and configuration do not change during a run, so they are passed to the stages directly. The last node, `build`, runs the Static Data Loader, assembly, rendering and compilation. Render mode calls the same code without the graph. Results, warnings and errors are collected in `RunResult`.
 
 ## Concurrency
 
-- Ranking fans out one worker per JD requirement (e.g. LangGraph `Send`), plus one that compares education with all requirements, and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
-- Static-data loading may run concurrently once the KB snapshot is loaded.
-- Assembly runs only after both paths finish. Both must use the same snapshot.
+- Ranking fans out one worker per JD requirement with LangGraph `Send`, plus one that compares education with all requirements, and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
+- Experience writing fans out one worker per job. Skills, summary and headline then run one after another.
+- `llm.max_concurrency` limits how many workers run at once. The default is 1: the tested proxy accepts parallel requests, but each one then takes longer ([measurements](../specs/001-tailor-resume/research.md#r7-speed)).
+- The Static Data Loader runs just before assembly, on the same snapshot. A mistake in a section policy that is only found there therefore stops a tailoring run after the text is written. `content.yaml` is already saved, so the user can correct the policy and use render mode.
 
 ## Selection behavior
 

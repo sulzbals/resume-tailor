@@ -21,9 +21,9 @@ erDiagram
     ACHIEVEMENT ||--o{ RESUME_BULLET : grounds
 ```
 
-## Illustrative Pydantic contracts
+## Pydantic contracts
 
-These are proposed structures, not production models. Cross-record rules that types cannot express are listed under [KB validation](#kb-validation) and [Assembly invariants](#assembly-invariants).
+These types are implemented in `src/resume_tailor/domain/`. Cross-record rules that types cannot express are listed under [KB validation](#kb-validation) and [Assembly invariants](#assembly-invariants).
 
 ```python
 from datetime import datetime
@@ -403,4 +403,4 @@ The on-disk layout is defined in the [knowledge base contract](../specs/001-tail
 
 ## Data source boundaries
 
-The application validates external YAML/JSON against these schemas but does not commit real contact details, education, publications or achievements. Real evaluation labels live in an independent evaluation dataset repository. Search indexes, once added after the MVP, store derived embeddings and reference canonical IDs.
+The application validates external YAML against these schemas but does not commit real contact details, education, publications or achievements. Real evaluation labels live in an independent evaluation dataset repository. Search indexes, once added after the MVP, store derived embeddings and reference canonical IDs.

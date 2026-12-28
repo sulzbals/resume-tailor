@@ -147,10 +147,10 @@ description: "Task list for tailoring a resume to a job description"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T056 [P] Update `README.md` with installation, setup, the three commands, how to create a real KB, and a note to check the proxy's prompt logging first
-- [ ] T057 [P] Test in `tests/unit/test_error_codes.py` that every error code is raised by at least one test and has a readable message (SC-009)
-- [ ] T058 Compare `docs/` with the finished behavior and correct any differences
-- [ ] T059 Run every scenario in `specs/001-tailor-resume/quickstart.md` from a clean checkout, along with `uv run pytest` and `uv run ruff check`
+- [X] T056 [P] Update `README.md` with installation, setup, the three commands, how to create a real KB, and a note to check the proxy's prompt logging first
+- [X] T057 [P] Test in `tests/unit/test_error_codes.py` that every error code is raised by at least one test and has a readable message (SC-009)
+- [X] T058 Compare `docs/` with the finished behavior and correct any differences
+- [X] T059 Run every scenario in `specs/001-tailor-resume/quickstart.md` from a clean checkout, along with `uv run pytest` and `uv run ruff check`
 
 ---
 
@@ -178,7 +178,7 @@ Setup → Foundational → US1 → US2 → US3 → Polish
 - **US1**: tests T014–T021 together; then T022, T023, T025 and T027.
 - **US2**: T032 and T033 together; T037 and T042 alongside T036.
 - **US3**: tests T045–T048 together; T049 alongside T050.
-- **Real-model tasks** (T043, T044, T054, T055) should not overlap, because the model handles one request at a time.
+- **Real-model tasks** (T043, T044, T054, T055) should not overlap when their time is measured, because parallel requests slow each other down.
 
 ## Parallel Example: User Story 1
 

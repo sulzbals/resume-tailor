@@ -22,7 +22,7 @@ A local command-line tool reads career data from YAML, matches it to a job descr
 
 **Performance Goals**: A tailored resume within 5 minutes for 50 achievements; estimated at about 4 minutes
 
-**Constraints**: The LLM route handles one request at a time. Contact details are never sent to it. Rendering works without an LLM.
+**Constraints**: LLM calls run one at a time by default, because parallel calls gain little with 50 achievements. Contact details are never sent to it. Rendering works without an LLM.
 
 **Scale/Scope**: One user, up to about 50 achievements and 10 jobs, one template
 

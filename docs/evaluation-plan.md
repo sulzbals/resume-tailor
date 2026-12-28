@@ -16,7 +16,9 @@
 | LaTeX rendering | Source text | Deterministic output, escape safety, citation/date formatting fidelity |
 | PDF compilation | PDF | Compilation success, page count, overflow |
 
-## Deterministic test cases to add
+## Deterministic test cases
+
+These run with `uv run pytest`, without the real model.
 
 1. **Only bachelor's enabled:** With 3 education records, selecting `edu-ufpr-bsc` includes exactly that item; no other education appears.
 2. **Publications disabled:** Canonical publications remain in the KB but don't appear in `ResumeDocument` or `.tex`.

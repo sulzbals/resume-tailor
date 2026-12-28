@@ -51,7 +51,15 @@ Findings marked **measured** come from short tests on the development machine wi
 ## R7. Speed
 
 - **Decision**: One request at a time by default, with `llm.max_concurrency` configurable.
-- **Rationale**: **Measured**: four parallel ranking calls took 38 seconds, about the same as running them in turn. Queued calls also use up their timeout while waiting.
+- **Rationale**: **Measured on 2026-12-28**, replacing an earlier four-call test that suggested the model takes one request at a time. The proxy does handle parallel requests, but each call then takes longer:
+
+  | Ranking calls | 1 at a time | 2 at a time | 4 at a time |
+  |---|---|---|---|
+  | 4 calls, 11 achievements | 20–22 s | 14 s | 12–15 s |
+  | 16 calls, 50 achievements | 106 s | 100 s | 84 s |
+  | Longest call, 50 achievements | 22 s | 49 s | 67 s |
+
+  With 50 achievements, the gain is small and the longest call comes close to the 90-second timeout. A full run at 4 took 248 s, against 218 s at 1. With a small profile, `max_concurrency: 4` is worth trying.
 - **Estimate** for 50 achievements, 15 requirements and 14 bullets:
 
 | Step | Calls | Seconds per call | Total |
