@@ -24,6 +24,12 @@ class Education(StrictModel):
     end_date: YearMonth | None = None
     location: str | None = None
 
+    @property
+    def period(self) -> str:
+        if self.end_date:
+            return f"{self.start_date} to {self.end_date}" if self.start_date else self.end_date
+        return f"{self.start_date} to present" if self.start_date else "not recorded"
+
 
 class Publication(StrictModel):
     id: str

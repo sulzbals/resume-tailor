@@ -90,7 +90,7 @@ def test_invalid_requirement_is_rejected(change):
 def test_invalid_match_is_rejected(change):
     valid = {
         "requirement_id": "r",
-        "achievement_id": "a",
+        "record_id": "a",
         "evidence_type": "direct",
         "relevance_score": 1,
         "rationale": "x",

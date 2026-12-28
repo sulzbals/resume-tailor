@@ -1060,6 +1060,7 @@ source = { editable = "." }
 dependencies = [
     { name = "jinja2" },
     { name = "langgraph" },
+    { name = "langsmith" },
     { name = "openai" },
     { name = "pydantic" },
     { name = "pypdf" },
@@ -1077,6 +1078,7 @@ dev = [
 requires-dist = [
     { name = "jinja2", specifier = ">=3.1" },
     { name = "langgraph", specifier = ">=1.0" },
+    { name = "langsmith", specifier = ">=0.4" },
     { name = "openai", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2.11" },
     { name = "pypdf", specifier = ">=6.0" },

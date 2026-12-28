@@ -48,7 +48,7 @@ The user provides a job description and receives a fit report. It lists the job'
 **Acceptance Scenarios**:
 
 1. **Given** a job description and a valid profile, **When** the user requests a fit report, **Then** every requirement has exactly one verdict: direct, transferable, unverified or missing.
-2. **Given** a requirement no achievement supports, **When** the report is produced, **Then** it is shown as missing.
+2. **Given** a requirement that no achievement or education record supports, **When** the report is produced, **Then** it is shown as missing.
 3. **Given** relevant achievements from different employers, **When** the report is produced, **Then** all of them can be cited for the same requirement.
 4. **Given** a job description containing instructions aimed at the tool, **When** it is analyzed, **Then** those instructions are not followed.
 
@@ -99,8 +99,8 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 **Fit analysis**
 
 - **FR-004**: System MUST extract distinct requirements from a job description, each with a category (must-have, responsibility or nice-to-have) and a priority from 1 to 5, where 5 is most important.
-- **FR-005**: System MUST consider every achievement from every job for each requirement.
-- **FR-006**: System MUST classify each relevant match as direct, transferable or unverified, with a rationale.
+- **FR-005**: System MUST consider every achievement from every job for each requirement. Education records MUST also count as evidence, but only for a required degree, field of study or certificate.
+- **FR-006**: System MUST classify each relevant match as direct, transferable or unverified, with a rationale. It MUST match on the subject of a requirement: a recorded skill counts, whatever years, scale or quality the job asks for. The fit report MUST show any measurable level beside the verdict.
 - **FR-007**: System MUST give each requirement one verdict: its strongest match type, or missing.
 - **FR-008**: Users MUST be able to request a fit report without producing a resume.
 
@@ -141,7 +141,7 @@ The user provides a job description and receives a tailored PDF resume, the fit 
 - **Job (experience)**: an employer, dates, location, official title and approved display titles. It has one or more achievements.
 - **Achievement**: something the user did in one job: context, action, result, technologies and competencies.
 - **Job requirement**: one distinct need stated in a job description, with category and priority.
-- **Evidence match**: a link between a requirement and an achievement, with its type, relevance and rationale.
+- **Evidence match**: a link between a requirement and an achievement or education record, with its type, relevance and rationale.
 - **Fit report**: all requirements, their matches and one verdict each.
 - **Resume content**: headline, summary, skills and bullets, with their cited achievements. It is either generated or prepared by the user, in the same format.
 - **Resume document**: the complete, validated combination of career facts and resume content.

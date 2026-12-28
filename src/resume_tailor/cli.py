@@ -1,5 +1,8 @@
 """Command line interface."""
 
+import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, NamedTuple
@@ -13,6 +16,7 @@ from resume_tailor.domain.content import GeneratedContent
 from resume_tailor.domain.run import ErrorCode, ResumeTailorError, RunError
 from resume_tailor.kb import load_kb
 from resume_tailor.rendering.latex import Template, load_template
+from resume_tailor.reports import render_fit_report
 from resume_tailor.runs import Run, start_run
 from resume_tailor.yaml_io import YamlFormatError, describe, parse_yaml
 
@@ -23,6 +27,7 @@ ConfigOption = Annotated[Path, typer.Option("--config", help="Run configuration.
 OutputOption = Annotated[Path, typer.Option("--output", help="Parent folder for run results.")]
 DEFAULT_CONFIG = Path("resume-tailor.yaml")
 DEFAULT_OUTPUT = Path("output")
+API_KEY_VARIABLE = "LITELLM_API_KEY"
 
 
 class Setup(NamedTuple):
@@ -44,16 +49,78 @@ def render(
 ) -> None:
     """Build a resume and review report from a content file, without an LLM."""
     setup = _check_setup(config)
-    run = _start(output)
-    try:
+    with _recorded_run(output) as run:
         snapshot = load_kb(setup.kb_path)
         run.record_metadata(snapshot, setup.template, model_id=None)
         content = _load_content(content_file)
         build_resume(run, content, snapshot, setup.config, setup.template, date.today())
+
+
+@app.command()
+def fit(
+    jd_file: Annotated[Path, typer.Argument(help="Job description as text, or - for stdin.")],
+    config: ConfigOption = DEFAULT_CONFIG,
+    output: OutputOption = DEFAULT_OUTPUT,
+) -> None:
+    """Report how well your records match a job description, without building a resume."""
+    setup = _check_setup(config)
+    api_key = _require_api_key()
+    # Imported here so that `render` never loads the LLM code.
+    from resume_tailor.llm import client
+    from resume_tailor.workflow import run_fit
+
+    with _recorded_run(output) as run:
+        snapshot = load_kb(setup.kb_path)
+        llm_config = setup.config.llm
+        run.record_metadata(snapshot, setup.template, model_id=llm_config.model)
+        report = run_fit(
+            client.LiteLlmClient(llm_config, api_key),
+            _load_job_description(jd_file),
+            snapshot.profile.achievements,
+            snapshot.profile.education,
+            llm_config.max_concurrency,
+            run.result.stage_seconds,
+            progress=lambda message: typer.echo(message, err=True),
+        )
+        run.result.fit_report = report
+        run.write("fit-report.md", render_fit_report(report, snapshot.profile))
+
+
+@contextmanager
+def _recorded_run(output: Path) -> Iterator[Run]:
+    """Create the run folder, and always record how the run ended."""
+    run = _start(output)
+    try:
+        yield run
     except ResumeTailorError as error:
         _finish(run, error)
     else:
         _finish(run)
+
+
+def _require_api_key() -> str:
+    key = os.environ.get(API_KEY_VARIABLE, "").strip()
+    if not key:
+        message = (
+            f"{API_KEY_VARIABLE} is not set. Add it to .env and run the command with "
+            "`uv run --env-file .env resume-tailor ...`"
+        )
+        _print_error(RunError(code=ErrorCode.MISSING_API_KEY, stage="setup", message=message))
+        raise typer.Exit(1)
+    return key
+
+
+def _load_job_description(path: Path) -> str:
+    try:
+        data = typer.get_binary_stream("stdin").read() if str(path) == "-" else path.read_bytes()
+        return data.decode("utf-8")
+    except OSError as error:
+        problem = f"cannot be read ({error.strerror})"
+    except UnicodeDecodeError:
+        problem = "is not UTF-8 text"
+    raise ResumeTailorError(
+        ErrorCode.INVALID_JOB_DESCRIPTION, "job description", f"{path} {problem}"
+    )
 
 
 def _check_setup(config_path: Path) -> Setup:

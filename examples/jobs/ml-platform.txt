@@ -1,0 +1,28 @@
+Machine Learning Platform Engineer
+Northwind Grid (fictional company) - Rotterdam, hybrid (two days in the office)
+
+Northwind Grid forecasts electricity demand for network operators. Twelve data scientists train models here every day, and the platform team makes sure those models reach production safely.
+
+Your responsibilities
+* Build and maintain the platform our data scientists use to train, deploy and monitor models
+* Automate training and deployment pipelines (CI/CD for machine learning)
+* Monitor models in production and detect data drift
+* Keep cloud costs under control, especially for GPU workloads
+* Advise data scientists on software engineering practices
+
+Your profile
+* Bachelor's degree in computer science or a comparable qualification
+* At least 4 years in platform, DevOps or machine learning engineering
+* Very good knowledge of Kubernetes and Docker
+* Experience with a major cloud provider, preferably AWS
+* Infrastructure as code with Terraform
+* Strong Python skills
+* Experience with a workflow orchestrator such as Airflow or Kubeflow
+* Familiarity with an experiment tracking or model registry tool, for example MLflow
+
+It would be great if you also have
+* Experience with feature stores
+* Knowledge of the energy sector
+* Dutch language skills
+
+You get a permanent contract, a train pass and 28 days off.

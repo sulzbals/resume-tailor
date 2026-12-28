@@ -70,6 +70,7 @@ class RunResult(StrictModel):
     tex_path: str | None = None
     pdf_path: str | None = None  # also set when only a layout check failed
     page_count: int | None = None
+    stage_seconds: dict[str, float] = Field(default_factory=dict)  # LLM stages only
     warnings: list[str] = Field(default_factory=list)
     errors: list[RunError] = Field(default_factory=list)
 

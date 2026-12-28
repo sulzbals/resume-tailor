@@ -159,6 +159,12 @@ def test_duplicate_ids(kb_dir, edit_yaml, fails_with):
         load_kb(kb_dir)
 
 
+def test_education_cannot_share_an_achievement_id(kb_dir, edit_yaml, fails_with):
+    edit_yaml(kb_dir / "education.yaml", lambda d: d[0].update(id="ach-acme-orders"))
+    with fails_with("DUPLICATE_RECORD_ID", "ach-acme-orders"):
+        load_kb(kb_dir)
+
+
 @pytest.mark.parametrize(
     "change", [lambda d: d.pop("achievements"), lambda d: d.update(achievements=[])]
 )

@@ -1,11 +1,13 @@
-"""Reports for the user, and the warning about numbers without a source."""
+"""The fit and review reports, and the warning about numbers without a source."""
 
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from resume_tailor.domain.document import ResumeDocument
-from resume_tailor.domain.records import Achievement
+from resume_tailor.domain.evidence import CoverageVerdict, FitReport
+from resume_tailor.domain.records import Achievement, CareerProfile
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _THOUSANDS = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?")
@@ -129,3 +131,59 @@ def render_review(
 
 def _line(text: str) -> str:
     return " ".join(text.split())
+
+
+def render_fit_report(report: FitReport, profile: CareerProfile) -> str:
+    """Gaps first, then every requirement with its evidence, most important first."""
+    employers = {e.id: e.employer for e in profile.experiences}
+    sources = {a.id: (employers[a.experience_id], a.action) for a in profile.achievements}
+    for e in profile.education:
+        degree = f"{e.degree}, {e.field}" if e.field else e.degree
+        sources[e.id] = (e.institution, f"{degree} (dates: {e.period})")
+    verdicts = {c.requirement_id: c.verdict for c in report.coverage}
+    ordered = sorted(report.requirements, key=lambda r: -r.priority)
+    lines = [
+        "# Fit report",
+        "",
+        "A language model found these requirements and judged the evidence. "
+        "A match means your records cover the subject. It does not consider the years or level "
+        "a job asks for; those are shown beside the verdict for you to compare.",
+        "",
+        "| Verdict | Requirements |",
+        "|---|---|",
+    ]
+    counts = Counter(verdicts.values())
+    lines += [f"| {verdict.value} | {counts[verdict]} |" for verdict in CoverageVerdict]
+
+    lines += ["", "## Gaps", ""]
+    gaps = [
+        r
+        for r in ordered
+        if verdicts[r.id] in (CoverageVerdict.MISSING, CoverageVerdict.UNVERIFIED)
+    ]
+    lines += [f"- **{verdicts[r.id].value}**: {_line(r.description)}" for r in gaps]
+    if not gaps:
+        lines.append("Every requirement has direct or transferable evidence.")
+
+    lines += ["", "## Requirements", ""]
+    for r in ordered:
+        category = r.category.value.replace("_", "-")
+        lines += [
+            f"### {_line(r.description)}",
+            "",
+            f"**{verdicts[r.id].value}** | {category} | priority {r.priority} of 5"
+            + (f" | asks for: {_line(r.expected_depth)}" if r.expected_depth else ""),
+            "",
+        ]
+        matches = [m for m in report.matches if m.requirement_id == r.id]
+        for m in sorted(matches, key=lambda m: -m.relevance_score):
+            source, record = sources[m.record_id]
+            lines += [
+                f"- **{m.record_id}** ({source}): "
+                f"{m.evidence_type.value}, relevance {m.relevance_score:.2f}",
+                f"  - Record: {_line(record)}",
+                f"  - Why: {_line(m.rationale)}",
+            ]
+        if matches:
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"

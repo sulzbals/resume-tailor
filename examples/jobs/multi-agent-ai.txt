@@ -1,0 +1,23 @@
+AI Engineer, Multi-Agent Systems
+Quillmark Labs (fictional company) - fully remote
+
+Quillmark Labs builds software that takes over repetitive back-office work for insurance companies. Our agents read claims, look up policies and prepare decisions for human reviewers.
+
+The role
+You will own the orchestration layer that coordinates our agents, from the first prototype to production. You will work closely with claims experts to turn their procedures into reliable workflows, and you will build the evaluation suite that tells us whether a change made the agents better or worse.
+
+Requirements
+- 3+ years of software engineering experience, with strong Python skills
+- You have built and shipped LLM applications that real users depend on
+- Experience designing multi-agent workflows with a framework such as LangGraph, AutoGen or CrewAI
+- Good command of retrieval-augmented generation and vector databases
+- You know how to evaluate LLM output systematically, not just by reading samples
+- Experience with tool calling and structured outputs
+- Clear written communication in English
+
+Bonus points
+- Experience with the Model Context Protocol (MCP)
+- Background in insurance or another regulated industry
+- Open-source contributions
+
+We interview in three steps: a call, a paid half-day task and a meeting with the team. The salary range is 75,000 to 95,000 euros.

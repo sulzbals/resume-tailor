@@ -95,22 +95,22 @@ description: "Task list for tailoring a resume to a job description"
 
 > Write these first and confirm they fail
 
-- [ ] T032 [P] [US2] Create a fake LLM client in `tests/fakes.py` that returns prepared replies and records every request
-- [ ] T033 [P] [US2] Test the LLM adapter in `tests/unit/test_llm_client.py`: request settings, truncated and invalid replies, the three-attempt limit, the validation error included after an invalid reply, authentication failure without retry, timeouts, and a key that never appears in errors or logs
-- [ ] T034 [US2] Test decomposition and ranking in `tests/unit/test_fit_stages.py`: label-to-priority conversion and limits, empty job descriptions, empty matches, zero scores dropped, unknown IDs rejected, immediate splitting after truncation or a timeout without skipping achievements, the two-split limit, and coverage verdicts (depends on T032)
-- [ ] T035 [US2] Test the `fit` command in `tests/integration/test_fit_command.py`: one verdict per requirement, missing requirements shown, evidence from several employers, files and exit codes in `contracts/cli.md`, `MISSING_API_KEY` without a run folder, a missing job description file, and no contact detail in any request (depends on T032)
+- [X] T032 [P] [US2] Create a fake LLM client in `tests/fakes.py` that returns prepared replies and records every request
+- [X] T033 [P] [US2] Test the LLM adapter in `tests/unit/test_llm_client.py`: request settings, truncated and invalid replies, the three-attempt limit, the validation error included after an invalid reply, authentication failure without retry, timeouts, and a key that never appears in errors or logs
+- [X] T034 [US2] Test decomposition and ranking in `tests/unit/test_fit_stages.py`: label-to-priority conversion and limits, empty job descriptions, empty matches, zero scores dropped, unknown IDs rejected, immediate splitting after truncation or a timeout without skipping achievements, the two-split limit, and coverage verdicts (depends on T032)
+- [X] T035 [US2] Test the `fit` command in `tests/integration/test_fit_command.py`: one verdict per requirement, missing requirements shown, evidence from several employers, files and exit codes in `contracts/cli.md`, `MISSING_API_KEY` without a run folder, a missing job description file, and no contact detail in any request (depends on T032)
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] Implement the LiteLLM adapter in `src/resume_tailor/llm/client.py`, following `contracts/llm.md`
-- [ ] T037 [P] [US2] Write the decomposition and ranking prompts in `src/resume_tailor/llm/prompts/`, with untrusted text delimited and an explicit empty answer for ranking (research.md R5, R6)
-- [ ] T038 [US2] Implement decomposition, ranking and coverage in `src/resume_tailor/llm/stages.py` (depends on T036, T037)
-- [ ] T039 [US2] Implement the fit graph in `src/resume_tailor/workflow.py`, with ranking fan-out limited by `max_concurrency` and time recorded per stage (depends on T038)
-- [ ] T040 [US2] Add the fit report to `src/resume_tailor/reports.py`
-- [ ] T041 [US2] Add the `fit` command to `src/resume_tailor/cli.py`, with the API key check and progress on standard error (depends on T039, T040)
-- [ ] T042 [P] [US2] Write three synthetic job descriptions in `examples/jobs/`: `python-backend.txt` (with an embedded instruction and one requirement without evidence), `multi-agent-ai.txt` and `ml-platform.txt`. Draft the must-have list of each in `specs/001-tailor-resume/evaluation.md` for the user to approve
-- [ ] T043 [US2] **Stop until the user approves the must-have lists from T042.** Then add an opt-in real-model test in `tests/llm/test_fit_real.py`: valid output, the embedded instruction ignored, and the planted gap reported as missing (depends on T041, T042)
-- [ ] T044 [US2] Compare the approved must-have lists with real fit reports for the three sample jobs and record the results in `specs/001-tailor-resume/evaluation.md`; revise the prompts in `src/resume_tailor/llm/prompts/` if fewer than 90% are found (SC-006) (depends on T043)
+- [X] T036 [US2] Implement the LiteLLM adapter in `src/resume_tailor/llm/client.py`, following `contracts/llm.md`
+- [X] T037 [P] [US2] Write the decomposition and ranking prompts in `src/resume_tailor/llm/prompts/`, with untrusted text delimited and an explicit empty answer for ranking (research.md R5, R6)
+- [X] T038 [US2] Implement decomposition, ranking (achievements, and education in a separate call) and coverage in `src/resume_tailor/llm/stages.py` (depends on T036, T037)
+- [X] T039 [US2] Implement the fit graph in `src/resume_tailor/workflow.py`, with ranking fan-out limited by `max_concurrency` and time recorded per stage (depends on T038)
+- [X] T040 [US2] Add the fit report to `src/resume_tailor/reports.py`
+- [X] T041 [US2] Add the `fit` command to `src/resume_tailor/cli.py`, with the API key check and progress on standard error (depends on T039, T040)
+- [X] T042 [P] [US2] Write three synthetic job descriptions in `examples/jobs/`: `python-backend.txt` (with an embedded instruction and one requirement without evidence), `multi-agent-ai.txt` and `ml-platform.txt`. Draft the must-have list of each in `specs/001-tailor-resume/evaluation.md` for the user to approve
+- [X] T043 [US2] **Stop until the user approves the must-have lists from T042.** Then add an opt-in real-model test in `tests/llm/test_fit_real.py`: valid output, the embedded instruction ignored, and the planted gap reported as missing (depends on T041, T042)
+- [X] T044 [US2] Compare the approved must-have lists with real fit reports for the three sample jobs and record the results in `specs/001-tailor-resume/evaluation.md`; revise the prompts in `src/resume_tailor/llm/prompts/` if fewer than 90% are found (SC-006) (depends on T043)
 
 **Checkpoint**: The user can judge a job before applying
 

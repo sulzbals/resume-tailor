@@ -15,6 +15,7 @@ erDiagram
     JOB_REQUIREMENT ||--o{ EVIDENCE_MATCH : matched_by
     JOB_REQUIREMENT ||--|| REQUIREMENT_COVERAGE : summarized_by
     ACHIEVEMENT ||--o{ EVIDENCE_MATCH : supports
+    EDUCATION ||--o{ EVIDENCE_MATCH : supports
     RESUME_DOCUMENT ||--o{ RESUME_EXPERIENCE : includes
     RESUME_EXPERIENCE ||--|{ RESUME_BULLET : contains
     ACHIEVEMENT ||--o{ RESUME_BULLET : grounds
@@ -175,7 +176,7 @@ class JobRequirement(StrictModel):
     category: RequirementCategory
     priority: int = Field(ge=1, le=5)  # 5 is most important
     technologies: list[str] = Field(default_factory=list)
-    expected_depth: str | None = None  # as worded in the JD
+    expected_depth: str | None = None  # measurable level as worded in the JD; not used in ranking
 
 class EvidenceType(str, Enum):
     DIRECT = 'direct'
@@ -184,7 +185,7 @@ class EvidenceType(str, Enum):
 
 class EvidenceMatch(StrictModel):  # irrelevant pairs produce no match
     requirement_id: str
-    achievement_id: str
+    record_id: str  # an achievement or education record
     evidence_type: EvidenceType
     relevance_score: float = Field(ge=0, le=1)
     rationale: str
@@ -198,7 +199,8 @@ class CoverageVerdict(str, Enum):
 class RequirementCoverage(StrictModel):
     requirement_id: str
     verdict: CoverageVerdict  # strongest evidence type found
-    achievement_ids: list[str] = Field(default_factory=list)
+    # records with that evidence type, most relevant first
+    record_ids: list[str] = Field(default_factory=list)
 
 class FitReport(StrictModel):
     requirements: list[JobRequirement]
@@ -338,6 +340,7 @@ class RunResult(StrictModel):
     tex_path: str | None = None
     pdf_path: str | None = None  # also set when only a layout check failed
     page_count: int | None = None
+    stage_seconds: dict[str, float] = Field(default_factory=dict)  # LLM stages only
     warnings: list[str] = Field(default_factory=list)
     errors: list[RunError] = Field(default_factory=list)
 ```
@@ -377,7 +380,7 @@ sections:
 ## KB validation
 
 1. Contact has a non-empty full name, email and location, even if the contact section is disabled.
-2. IDs are unique within each record type.
+2. IDs are unique within each record type, and no achievement shares an ID with an education record, because evidence refers to both by ID alone.
 3. Every achievement belongs to an existing experience, and every experience has at least one achievement. Otherwise no grounded bullet could be written for it.
 4. `official_title` is one of `allowed_titles`.
 5. No end date precedes its start date.

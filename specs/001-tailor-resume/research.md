@@ -45,7 +45,8 @@ Findings marked **measured** come from short tests on the development machine wi
 
 - **Decision**: The model returns a label (critical, high, medium, low). Code converts it to 5, 4, 3 or 1, then keeps must-haves at 4 or above and nice-to-haves at 2 or below.
 - **Rationale**: **Measured**: asked for a number with 5 as most important, the model gave Python 1 and Kafka 5, though both were must-haves. Labels gave a sensible order.
-- **Risk**: the labeled run missed the duty to design and run high-traffic APIs. SC-006 must be measured, and the prompt adjusted if needed.
+- **Risk**: an early run missed the duty to design and run high-traffic APIs. SC-006 was measured later and met; see [evaluation.md](evaluation.md).
+- **Rewording**: the reply has a field for the posting's own words before the description. **Measured**: without it, the model copied two of three postings nearly word for word despite the instructions.
 
 ## R7. Speed
 

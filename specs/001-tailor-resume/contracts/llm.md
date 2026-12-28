@@ -8,7 +8,9 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 - System and user messages are separate. Untrusted text appears only in the user message, inside delimiters.
 - A reply is invalid if it is truncated, fails the schema, or uses an ID or value that was not supplied.
 - At most three attempts per call. After an invalid reply, the next attempt includes the validation error so the model can correct it. After a connection failure or timeout, the same request is sent again. Ranking handles truncation and timeouts differently (see below).
-- When attempts run out, an invalid or truncated reply ends as `LLM_OUTPUT_INVALID`; a connection failure or timeout ends as `LLM_REQUEST_FAILED`. Authentication failures are not retried and also end as `LLM_REQUEST_FAILED`.
+- When attempts run out, an invalid or truncated reply ends as `LLM_OUTPUT_INVALID`; a connection failure or timeout ends as `LLM_REQUEST_FAILED`. Failures that a repeat cannot fix, such as a rejected key or an unknown model, are not retried and also end as `LLM_REQUEST_FAILED`.
+- Error messages never include the proxy's own error text, because it can repeat the key or the prompt.
+- LangSmith tracing is switched off, even if its environment variables are set.
 - Contact details are never sent.
 
 ## Calls by stage
@@ -16,7 +18,8 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 | Stage | Calls | Receives | Job text? | Returns |
 |---|---|---|---|---|
 | 1. Decomposition | 1 | Job description | Yes | Requirements with category and importance label |
-| 3. Ranking | 1 per requirement | Requirement, all achievements | Yes | Relevant matches only; empty list allowed |
+| 3. Ranking | 1 per requirement | Requirement without its expected depth, all achievements | Yes | Relevant matches only; empty list allowed |
+| 3. Education | 1, or none without education records | All requirements, and the degree, field and dates of each education record | Yes | Relevant pairs only; empty list allowed |
 | 4b. Title | 1 per job with several allowed titles | Requirements, allowed titles | Yes | One title from the list |
 | 4b. Bullet | 1 per bullet plan | Cited achievements, matched requirements | Yes | Bullet text |
 | 5. Skills | 1 | Requirements, eligible skill names | Yes | Groups of names from the list |
@@ -24,7 +27,7 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 | 7. Headline | 1 | Requirements, selected achievements, titles | Yes | Text and achievement IDs |
 
 - Only decomposition receives the raw job description. Later stages receive the extracted requirements, still marked as untrusted.
-- Output token limits are fixed in code: decomposition 2,000; ranking 1,500 per call; bullet 600; skills 1,000; summary 600; title 300; headline 300. These are starting values, to adjust if replies are cut off.
+- Output token limits are fixed in code: decomposition 2,000; ranking 1,500 per call, including the education call; bullet 600; skills 1,000; summary 600; title 300; headline 300. These are starting values, to adjust if replies are cut off.
 - "Requirements" in the table means all of them, including those with no evidence. "Matched requirements" means only those with direct or transferable evidence.
 - Overall bullets receive no requirements, since none matched.
 - Writing prompts allow explicit parallels, require every activity, tool, number and result to come from the achievements, and state when a result is not recorded.

@@ -53,6 +53,7 @@ specs/001-tailor-resume/
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
+├── evaluation.md        # must-have lists and results of real-model runs
 ├── contracts/
 │   ├── cli.md
 │   ├── knowledge-base.md
@@ -85,6 +86,7 @@ src/resume_tailor/
 └── cli.py
 examples/                # synthetic profile, configuration, content and jobs
 tests/
+├── fakes.py             # stand-in for the model
 ├── unit/
 ├── integration/         # full runs with the fake LLM; PDF tests with Tectonic
 └── llm/                 # opt-in tests with the real model

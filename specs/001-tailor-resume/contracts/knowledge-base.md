@@ -17,6 +17,7 @@ career-knowledge-base/
 
 - `.yaml` and `.yml` files in `experiences/` are read in filename order, which is the "KB order" used to break ties.
 - Achievements are nested under their job, most significant first. `experience_id` is filled in by the loader and must not be written.
+- An education record and an achievement cannot share an ID.
 - Unknown and repeated fields are errors. Other files in the directory are ignored.
 
 ## Examples

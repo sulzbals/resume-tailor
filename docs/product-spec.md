@@ -29,7 +29,7 @@ An `ExperienceSection` combines canonical employment facts, a permitted title an
 
 1. Decompose the JD into distinct prioritized requirements, including depth and must-have classification.
 2. Consider achievements **across all employers** for each requirement.
-3. Rank requirement/achievement pairs and report direct, transferable, unverified and missing evidence.
+3. Rank requirement/achievement pairs, compare education with the requirements, and report direct, transferable, unverified and missing evidence.
 4. Select an achievement portfolio in code under a bullet budget and generate one bullet per selected primary achievement. Every experience gets at least one bullet; a job without usable evidence gets one concise bullet on its overall achievements.
 5. Generate supported skill groups, summary and headline using JD priorities and selected evidence.
 6. Load canonical contact/education/publication/experience metadata separately from generated content.
@@ -52,7 +52,7 @@ The first version covers the full path from JD to PDF through a CLI, with these 
 
 - One page by default, two at most. On overflow, the PDF is returned with diagnostics and the run is marked failed.
 - Contact is enabled by default and requires name, email and location; education/publications are configurable.
-- For static records, `explicit_ids`, `all`, or `most_recent` are supported deterministic selection strategies. There is **no implicit model-based relevance ranking** for education/publications in v1.
+- For static records, `explicit_ids`, `all`, or `most_recent` are supported deterministic selection strategies. There is **no implicit model-based relevance ranking** for education/publications in v1. Comparing education with the requirements affects the fit report, never which records the resume shows.
 - Canonical fields are displayed using safe formatting and escaping, in one English date and citation style.
 - Contact details are never sent to the LLM.
 - No human-in-the-loop approval or automatic draft-revision loops.

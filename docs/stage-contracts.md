@@ -8,7 +8,7 @@ All operations return typed results or a structured `RunError`. Types and error 
 |---|---|---|---|---|
 | **1. JD decomposition** | Yes | Raw JD | `JobRequirement[]` | Must-haves retain their stated criticality |
 | **2. Achievement retrieval** | No | Requirements + KB snapshot | Candidate achievement IDs per requirement | Crosses all experiences; does not claim fit |
-| **3. Achievement ranking** | Yes | Requirements + candidate achievements | `FitReport` | Every requirement gets one coverage verdict |
+| **3. Achievement ranking** | Yes | Requirements + candidate achievements + education | `FitReport` | Every requirement gets one coverage verdict |
 | **4a. Achievement selection** | No | `FitReport`, achievements, `BulletBudget` | `BulletPlan[]` | Every experience gets at least one bullet |
 | **4b. Experience writing** | Yes | Bullets: `BulletPlan[]`, cited achievements, matched requirements. Titles: requirements, allowed titles | `GeneratedExperienceContent[]` | One bullet per plan; title is allowed |
 | **5. Skills writing** | Yes | Requirements, `FitReport`, eligible skills with achievement IDs | `SkillGroup[]` | Only eligible skills appear; those a requirement names always do |
@@ -59,17 +59,18 @@ In the MVP this is a pass-through: every achievement is a candidate for every re
 
 ## Stage 3: ranking
 
-1. Compare exact technologies and operational scope against achievement records.
+1. Compare the subject of the requirement with the achievement records. A recorded skill counts as a match, whatever years, scale or quality the job asks for. Subjective wording ("strong", "that users depend on") is left out during decomposition; measurable levels ("5+ years", "C1") are kept in `expected_depth`, which the fit report shows but ranking does not receive.
 2. Score relevance from 0 to 1, independently of requirement priority.
 3. Classify each relevant pair; irrelevant pairs produce no match:
-   - **Direct:** the achievement shows the required skill or responsibility itself.
+   - **Direct:** the achievement shows the required skill or responsibility itself, or lists it as a technology or competency.
    - **Transferable:** it shows a closely related skill or responsibility.
-   - **Unverified:** it hints at the requirement, but the record does not establish it.
-4. Code, not the LLM, derives each requirement's coverage: the strongest evidence type found, or `missing` if there are no matches.
+   - **Unverified:** it only hints at the subject, without naming or showing it.
+4. Compare education records with all requirements in one separate call. Education supports only a requirement for a degree, field of study or certificate, never a skill or work experience. It counts in the fit report; bullets, skills, summary and headline still cite achievements only.
+5. Code, not the LLM, derives each requirement's coverage: the strongest evidence type found, or `missing` if there are no matches.
 
 ## Stage 4a: selection
 
-Only direct and transferable matches count. Unverified matches appear in the fit report and never justify a targeted bullet. Skills follow their own rule (Stage 5).
+Only direct and transferable achievement matches count; education matches are ignored here. Unverified matches appear in the fit report and never justify a targeted bullet. Skills follow their own rule (Stage 5).
 
 1. Value each match as `priority × relevance_score × factor`, with a factor of 1.0 for direct and 0.6 for transferable. These factors are starting values to tune through evaluation.
 2. Reserve one bullet per experience: its highest-value achievement or, if it has no usable match, an **overall** bullet.

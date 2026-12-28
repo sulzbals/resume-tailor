@@ -61,7 +61,7 @@ class TailoringState(TypedDict, total=False):
 
 ## Concurrency
 
-- Ranking fans out one worker per JD requirement (e.g. LangGraph `Send`), and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
+- Ranking fans out one worker per JD requirement (e.g. LangGraph `Send`), plus one that compares education with all requirements, and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
 - Static-data loading may run concurrently once the KB snapshot is loaded.
 - Assembly runs only after both paths finish. Both must use the same snapshot.
 

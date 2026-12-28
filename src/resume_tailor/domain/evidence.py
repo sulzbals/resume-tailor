@@ -26,7 +26,7 @@ class JobRequirement(StrictModel):
     category: RequirementCategory
     priority: int = Field(ge=1, le=5)  # 5 is most important
     technologies: list[str] = Field(default_factory=list)
-    expected_depth: str | None = None  # as worded in the JD
+    expected_depth: str | None = None  # measurable, as worded in the JD; not ranked
 
 
 class EvidenceType(StrEnum):
@@ -37,7 +37,7 @@ class EvidenceType(StrEnum):
 
 class EvidenceMatch(StrictModel):  # irrelevant pairs produce no match
     requirement_id: str
-    achievement_id: str
+    record_id: str  # an achievement or education record
     evidence_type: EvidenceType
     relevance_score: float = Field(ge=0, le=1)
     rationale: str
@@ -53,7 +53,8 @@ class CoverageVerdict(StrEnum):
 class RequirementCoverage(StrictModel):
     requirement_id: str
     verdict: CoverageVerdict  # strongest evidence type found
-    achievement_ids: list[str] = Field(default_factory=list)
+    # records with that evidence type, most relevant first
+    record_ids: list[str] = Field(default_factory=list)
 
 
 class FitReport(StrictModel):

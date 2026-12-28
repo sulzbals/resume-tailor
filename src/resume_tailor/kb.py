@@ -167,6 +167,8 @@ def validate_profile(profile: CareerProfile) -> None:
         ("achievement", profile.achievements),
         ("education", profile.education),
         ("publication", profile.publications),
+        # Evidence refers to either kind by ID alone.
+        ("achievement and education", [*profile.achievements, *profile.education]),
     ):
         repeated = [id for id, count in Counter(r.id for r in records).items() if count > 1]
         if repeated:
