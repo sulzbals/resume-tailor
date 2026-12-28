@@ -39,6 +39,18 @@ These run before any other work. A failure stops the command without creating a 
 
 Each message names the file, folder or variable to fix.
 
+## Configuration checks before tailoring
+
+`tailor` checks the settings that depend on the career records after KB loading and before the first LLM call, so that a mistake does not cost a full run. A failure is recorded in the run folder.
+
+| Code | Cause |
+|---|---|
+| `INVALID_POLICY` | Options that do not fit the selection mode, or a `section_order` that repeats a section or leaves out an enabled one |
+| `UNKNOWN_RECORD_ID`, `DUPLICATE_RECORD_ID` | `ids` names a record that is not in the KB, or repeats one |
+| `BULLET_BUDGET_TOO_SMALL` | `bullets.max_total` is lower than the number of jobs |
+
+The same rules apply again where the settings are used, which covers render mode. `fit` ignores these settings. Whether the template supports each section is checked only at assembly, because empty sections are left out.
+
 ## Rules for all LLM stages
 
 - Contact details are never sent to the LLM.

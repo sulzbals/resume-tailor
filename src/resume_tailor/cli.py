@@ -10,7 +10,7 @@ from typing import Annotated, NamedTuple
 import typer
 from pydantic import ValidationError
 
-from resume_tailor.assembly import years_of_experience
+from resume_tailor.assembly import check_configuration, years_of_experience
 from resume_tailor.build import build_resume
 from resume_tailor.domain.config import RunConfig
 from resume_tailor.domain.content import GeneratedContent
@@ -85,6 +85,7 @@ def tailor(
     from resume_tailor.workflow import run_tailor
 
     with _llm_run(config, output) as (run, setup, snapshot, client, monitor):
+        check_configuration(snapshot, setup.config)
         today = date.today()
         run_tailor(
             client,

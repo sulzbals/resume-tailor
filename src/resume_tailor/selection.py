@@ -92,6 +92,16 @@ def usable_matches(report: FitReport, achievement_id: str) -> list[EvidenceMatch
     ]
 
 
+def check_budget(experiences: list[Experience], budget: BulletBudget) -> None:
+    if budget.max_total < len(experiences):
+        raise ResumeTailorError(
+            ErrorCode.BULLET_BUDGET_TOO_SMALL,
+            SELECTION,
+            f"bullets.max_total is {budget.max_total}, but every one of the {len(experiences)} "
+            f"jobs needs a bullet. Set it to at least {len(experiences)}",
+        )
+
+
 def select_achievements(
     report: FitReport,
     experiences: list[Experience],
@@ -103,13 +113,7 @@ def select_achievements(
     Plans follow the order of `experiences`, and each job's bullets the order of selection.
     `achievements` must be in KB order, which breaks ties.
     """
-    if budget.max_total < len(experiences):
-        raise ResumeTailorError(
-            ErrorCode.BULLET_BUDGET_TOO_SMALL,
-            SELECTION,
-            f"bullets.max_total is {budget.max_total}, but every one of the {len(experiences)} "
-            f"jobs needs a bullet. Set it to at least {len(experiences)}",
-        )
+    check_budget(experiences, budget)
     priorities = {r.id: r.priority for r in report.requirements}
     values = {
         a.id: {

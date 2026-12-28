@@ -11,7 +11,12 @@ from resume_tailor.domain.records import Achievement, Experience
 from resume_tailor.domain.run import ErrorCode, ResumeTailorError
 from resume_tailor.kb import KbSnapshot
 from resume_tailor.rendering.latex import Template
-from resume_tailor.selection import order_experiences, select_education, select_publications
+from resume_tailor.selection import (
+    check_budget,
+    order_experiences,
+    select_education,
+    select_publications,
+)
 
 STAGE = "assembly"
 DOCUMENT_SCHEMA_VERSION = "1"
@@ -31,6 +36,13 @@ def load_static_data(snapshot: KbSnapshot, sections: SectionPolicies) -> Selecte
         publications=select_publications(profile.publications, sections.publications),
         achievement_index={a.id: a.experience_id for a in profile.achievements},
     )
+
+
+def check_configuration(snapshot: KbSnapshot, config: RunConfig) -> None:
+    """Find mistakes in the settings that depend on the records, before any text is written."""
+    load_static_data(snapshot, config.sections)
+    _enabled_sections(config)
+    check_budget(snapshot.profile.experiences, config.bullets)
 
 
 def years_of_experience(experiences: list[Experience], today: date) -> int:
@@ -178,12 +190,8 @@ def _check_skills(groups: list[SkillGroup], achievements: list[Achievement]) -> 
                 )
 
 
-def _section_order(
-    content: GeneratedContent,
-    static: SelectedCanonicalData,
-    config: RunConfig,
-    template: Template,
-) -> tuple[list[SectionName], list[str]]:
+def _enabled_sections(config: RunConfig) -> list[SectionName]:
+    """The enabled sections, after checking that section_order has each of them once."""
     repeated = [name for name, count in Counter(config.section_order).items() if count > 1]
     if repeated:
         raise _error(ErrorCode.INVALID_POLICY, f"section_order repeats: {', '.join(repeated)}")
@@ -205,7 +213,16 @@ def _section_order(
             ErrorCode.INVALID_POLICY,
             f"section_order leaves out an enabled section: {', '.join(absent)}",
         )
+    return enabled
 
+
+def _section_order(
+    content: GeneratedContent,
+    static: SelectedCanonicalData,
+    config: RunConfig,
+    template: Template,
+) -> tuple[list[SectionName], list[str]]:
+    enabled = _enabled_sections(config)
     records = {
         SectionName.SKILLS: content.skill_groups,
         SectionName.EDUCATION: static.education,

@@ -59,7 +59,7 @@ The job description, KB snapshot and configuration do not change during a run, s
 - Ranking fans out one worker per JD requirement with LangGraph `Send`, plus one that compares education with all requirements, and a reducer aggregates the matches. Retrieval will fan out the same way once it is more than a pass-through.
 - Experience writing fans out one worker per job. Skills, summary and headline then run one after another.
 - `llm.max_concurrency` limits how many workers run at once. The default is 1: the tested proxy accepts parallel requests, but each one then takes longer ([measurements](../specs/001-tailor-resume/research.md#r7-speed)).
-- The Static Data Loader runs just before assembly, on the same snapshot. A mistake in a section policy that is only found there therefore stops a tailoring run after the text is written. `content.yaml` is already saved, so the user can correct the policy and use render mode.
+- The Static Data Loader runs just before assembly, on the same snapshot. Mistakes in its settings are found earlier, by the [configuration checks](stage-contracts.md#configuration-checks-before-tailoring) that run before the first LLM call.
 
 ## Selection behavior
 

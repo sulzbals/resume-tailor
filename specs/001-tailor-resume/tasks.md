@@ -154,6 +154,12 @@ description: "Task list for tailoring a resume to a job description"
 
 ---
 
+## Phase 7: Follow-up Fixes
+
+- [X] T060 Check section policies, section order and the bullet budget in `tailor` before the first LLM call, as described in `docs/stage-contracts.md` (Configuration checks before tailoring), with a test in `tests/integration/test_tailor_command.py` that no model call is made (FR-026)
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
