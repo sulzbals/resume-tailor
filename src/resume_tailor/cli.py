@@ -10,9 +10,11 @@ from typing import Annotated, NamedTuple
 import typer
 from pydantic import ValidationError
 
+from resume_tailor.assembly import years_of_experience
 from resume_tailor.build import build_resume
 from resume_tailor.domain.config import RunConfig
 from resume_tailor.domain.content import GeneratedContent
+from resume_tailor.domain.evidence import FitReport
 from resume_tailor.domain.run import ErrorCode, ResumeTailorError, RunError
 from resume_tailor.kb import load_kb
 from resume_tailor.rendering.latex import Template, load_template
@@ -56,34 +58,70 @@ def render(
         build_resume(run, content, snapshot, setup.config, setup.template, date.today())
 
 
+JdArgument = Annotated[Path, typer.Argument(help="Job description as text, or - for stdin.")]
+
+
 @app.command()
 def fit(
-    jd_file: Annotated[Path, typer.Argument(help="Job description as text, or - for stdin.")],
+    jd_file: JdArgument,
     config: ConfigOption = DEFAULT_CONFIG,
     output: OutputOption = DEFAULT_OUTPUT,
 ) -> None:
     """Report how well your records match a job description, without building a resume."""
+    # Imported here and in `tailor` so that `render` never loads the LLM code.
+    from resume_tailor.workflow import run_fit
+
+    with _llm_run(config, output) as (run, setup, snapshot, client, monitor):
+        run_fit(client, _load_job_description(jd_file), snapshot, setup.config, monitor)
+
+
+@app.command()
+def tailor(
+    jd_file: JdArgument,
+    config: ConfigOption = DEFAULT_CONFIG,
+    output: OutputOption = DEFAULT_OUTPUT,
+) -> None:
+    """Build a resume for a job description, with a fit report and a review report."""
+    from resume_tailor.workflow import run_tailor
+
+    with _llm_run(config, output) as (run, setup, snapshot, client, monitor):
+        today = date.today()
+        run_tailor(
+            client,
+            _load_job_description(jd_file),
+            snapshot,
+            setup.config,
+            monitor,
+            years_of_experience(snapshot.profile.experiences, today),
+            build=lambda content: build_resume(
+                run, content, snapshot, setup.config, setup.template, today
+            ),
+        )
+
+
+@contextmanager
+def _llm_run(config: Path, output: Path) -> Iterator[tuple]:
+    """Prepare what `fit` and `tailor` share: checks, run folder, records, client and monitor."""
     setup = _check_setup(config)
     api_key = _require_api_key()
-    # Imported here so that `render` never loads the LLM code.
     from resume_tailor.llm import client
-    from resume_tailor.workflow import run_fit
+    from resume_tailor.workflow import Monitor
 
     with _recorded_run(output) as run:
         snapshot = load_kb(setup.kb_path)
-        llm_config = setup.config.llm
-        run.record_metadata(snapshot, setup.template, model_id=llm_config.model)
-        report = run_fit(
-            client.LiteLlmClient(llm_config, api_key),
-            _load_job_description(jd_file),
-            snapshot.profile.achievements,
-            snapshot.profile.education,
-            llm_config.max_concurrency,
-            run.result.stage_seconds,
+        run.record_metadata(snapshot, setup.template, model_id=setup.config.llm.model)
+
+        def save_fit_report(report: FitReport) -> None:
+            run.result.fit_report = report
+            run.write("fit-report.md", render_fit_report(report, snapshot.profile))
+
+        monitor = Monitor(
             progress=lambda message: typer.echo(message, err=True),
+            save_fit_report=save_fit_report,
+            stage_seconds=run.result.stage_seconds,
+            warnings=run.result.warnings,
         )
-        run.result.fit_report = report
-        run.write("fit-report.md", render_fit_report(report, snapshot.profile))
+        yield run, setup, snapshot, client.LiteLlmClient(setup.config.llm, api_key), monitor
 
 
 @contextmanager

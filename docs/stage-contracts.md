@@ -73,9 +73,9 @@ In the MVP this is a pass-through: every achievement is a candidate for every re
 Only direct and transferable achievement matches count; education matches are ignored here. Unverified matches appear in the fit report and never justify a targeted bullet. Skills follow their own rule (Stage 5).
 
 1. Value each match as `priority × relevance_score × factor`, with a factor of 1.0 for direct and 0.6 for transferable. These factors are starting values to tune through evaluation.
-2. Reserve one bullet per experience: its highest-value achievement or, if it has no usable match, an **overall** bullet.
+2. Reserve one bullet per experience: the achievement whose matches have the highest total value or, if it has no usable match, an **overall** bullet.
 3. Fill the remaining budget greedily. Each step adds the achievement that most increases total coverage, counting only the best selected match per requirement, and stops when nothing adds value.
-4. Break ties by KB order.
+4. Break ties by KB order. Within an experience, bullets appear in the order they were selected.
 
 An **overall** bullet uses the experience's first achievement in KB order as primary and up to three more as supporting. If `max_total` is lower than the number of experiences, return `BULLET_BUDGET_TOO_SMALL`.
 
@@ -84,7 +84,8 @@ An **overall** bullet uses the experience's first achievement in KB order as pri
 - **Targeted bullets** follow Action + Context + Result. They lead with what matters for the matched requirements. For transferable work, they state what was actually done and may draw an explicit parallel to the requirement. If no result is recorded, none is stated.
 - **Overall bullets** concisely summarize the main achievements of that job, without implying JD relevance.
 - The LLM picks `displayed_title` from `allowed_titles` in a separate call, skipped when there is only one. If the title is still invalid after retries, code uses `official_title` and adds a warning.
-- Achievement IDs stay in structured output, never in visible text.
+- Achievement IDs stay in structured output, never in visible text. Code rejects a text that contains one.
+- Writing stages never receive a requirement's `expected_depth`, so that a requested level cannot be written as a fact.
 
 ## Stage 5: skills
 
@@ -92,7 +93,13 @@ Eligible skills are the `technologies` and `competencies` recorded on any KB ach
 
 The user's records decide, not the match verdict: a recorded skill that a requirement names is always included. Code finds these names in the requirement's `description` and `technologies` (whole words, ignoring case) and appends any the LLM left out to the last group, or to a group named "Skills" if there is none. A skill that is not recorded is never added, even if the job asks for it.
 
+If a skill is recorded with different capitals, the first spelling in KB order is used.
+
 Render mode checks that each name is recorded, with the same spelling, on every achievement cited for it.
+
+## Stages 6 and 7: summary and headline
+
+Both receive the achievements that have a targeted bullet or, if there are none, all achievements that the bullets cite. If no achievement is usable for any requirement, the run adds a warning that the resume is not tailored.
 
 ## Static Data Loader contract
 

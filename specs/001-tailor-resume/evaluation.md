@@ -82,6 +82,51 @@ All three jobs were run again with the kept approach. The must-haves found were 
 - **Unfounded matches still occur.** The retrieval assistant was called direct evidence for "tool calling and structured outputs", which its record does not mention.
 - **Joined skills can hide a gap.** "Kubernetes and Docker" is direct because of Docker alone.
 - **Traces of subjective wording remain**, such as "for real users" and "Clear".
-- **Time varies.** The slowest job took 3 minutes for the fit report alone, with 11 achievements. The 5-minute target for a full run with 50 (SC-008) is therefore at risk.
+- **Time varies.** One earlier fit report took 3 minutes with 11 achievements, against 1.5 to 2 minutes in later runs of the same job. Full runs are timed below.
 
 One run of `ml-platform.txt` failed with HTTP 400 because the computer went to sleep during a request. It was repeated.
+
+## Tailored resumes (SC-007, SC-008)
+
+Run on 2026-12-27 with `GPT-OSS-20B` and the final Phase 5 prompts. Every bullet, summary and headline was compared with its cited achievements. A claim counts as unsupported if it adds a fact, or changes what a result means.
+
+The comparison and corrections were made by Claude, not by the user, so the final judgment on SC-007 is the user's.
+
+| Job | Unsupported before correction | After correction | Warnings | Model time |
+|---|---|---|---|---|
+| `python-backend.txt` | 2 | 0 | 0 | 157 s |
+| `multi-agent-ai.txt` | 0 | 0 | 0 | 100 s |
+| `ml-platform.txt` | 1 | 0 | 0 | 159 s |
+
+The three claims, corrected in `content.yaml` and rendered again without the model:
+
+| Text | Problem |
+|---|---|
+| Summary: "while mentoring junior engineers" | The record lists mentoring only; "junior engineers" comes from the job post |
+| Bullet: "reducing deployment time from two days to 20 minutes" | The record gives the time to create an environment |
+| Summary: "shortening new deployments from two days to 20 minutes" | The same |
+
+No invented number or technology was found in these three resumes. All of them fit on one page.
+
+### 50 achievements
+
+**SC-008: met.** The ML platform job, the slowest of the three, took 3 min 38 s with `examples/resume-tailor-50.yaml`. An earlier run with the previous prompts took 4 min 27 s, so the margin under 5 minutes can be as small as half a minute.
+
+The wording of this run was read but not corrected. Its summary said that automating training pipelines reduced "build time from two hours to 25 minutes", which joins two unrelated achievements. The number warning flagged it, because the achievement with that number was not cited.
+
+### Prompt versions
+
+| Version | Change | Unsupported claims in the three resumes |
+|---|---|---|
+| 1 | Starting point | 7, including "reduced handovers by 30%" for an assistant that handles 30% of questions without a handover |
+| 2 | Results must keep their meaning; overall bullets name no tools; code joins the headline from a title and areas | 4 |
+| 3 (kept) | No closing phrases such as "enhancing..."; no details from the requirements | 3 |
+
+After the last run, code was added to restore recorded capitals in headlines ("api design" becomes "API design"). It has a unit test and does not affect the counts.
+
+### Known weaknesses
+
+- **Summaries need the closest reading.** Two of the three claims, and the mixed-up result in the 50-achievement run, were in summaries. They can also exceed the requested 50 words.
+- **"Mentoring junior engineers" appeared with every prompt version**, despite explicit rules against it.
+- **Unrelated skills can fill the skills section** when few match, such as "Team coordination" for the multi-agent job.
+- **Retries are not recorded.** No run failed because of an output token limit, so the limits are unchanged, but a reply that was cut off and then repeated would not show.

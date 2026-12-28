@@ -21,15 +21,16 @@ One adapter sends every request to the LiteLLM proxy (`POST /v1/chat/completions
 | 3. Ranking | 1 per requirement | Requirement without its expected depth, all achievements | Yes | Relevant matches only; empty list allowed |
 | 3. Education | 1, or none without education records | All requirements, and the degree, field and dates of each education record | Yes | Relevant pairs only; empty list allowed |
 | 4b. Title | 1 per job with several allowed titles | Requirements, allowed titles | Yes | One title from the list |
-| 4b. Bullet | 1 per bullet plan | Cited achievements, matched requirements | Yes | Bullet text |
+| 4b. Bullet | 1 per bullet plan | Cited achievements, matched requirements with their evidence type | Yes | Bullet text |
 | 5. Skills | 1 | Requirements, eligible skill names | Yes | Groups of names from the list |
 | 6. Summary | 1 | Requirements, selected achievements, titles, calculated years of experience | Yes | Text and achievement IDs |
-| 7. Headline | 1 | Requirements, selected achievements, titles | Yes | Text and achievement IDs |
+| 7. Headline | 1 | Requirements, selected achievements, titles | Yes | One title from the list, 1 to 3 areas and achievement IDs; code joins them into the text |
 
 - Only decomposition receives the raw job description. Later stages receive the extracted requirements, still marked as untrusted.
 - Output token limits are fixed in code: decomposition 2,000; ranking 1,500 per call, including the education call; bullet 600; skills 1,000; summary 600; title 300; headline 300. These are starting values, to adjust if replies are cut off.
-- "Requirements" in the table means all of them, including those with no evidence. "Matched requirements" means only those with direct or transferable evidence.
+- "Requirements" in the table means all of them, including those with no evidence. Their expected depth is left out from ranking onwards. "Matched requirements" means only those with direct or transferable evidence.
 - Overall bullets receive no requirements, since none matched.
+- "Selected achievements" means those with a targeted bullet or, if there are none, all achievements the bullets cite.
 - Writing prompts allow explicit parallels, require every activity, tool, number and result to come from the achievements, and state when a result is not recorded.
 - Skill group names are limited to 40 characters.
 - Code, not the LLM, assigns requirement IDs, priorities, bullet citations and the achievement IDs for each skill.

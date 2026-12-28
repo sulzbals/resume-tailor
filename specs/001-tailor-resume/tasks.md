@@ -126,20 +126,20 @@ description: "Task list for tailoring a resume to a job description"
 
 > Write these first and confirm they fail
 
-- [ ] T045 [P] [US3] Test achievement selection in `tests/unit/test_achievement_selection.py`: at least one bullet per job, overall bullets, both budget limits, a budget smaller than the number of jobs, unverified matches ignored, ties, and repeatable results
-- [ ] T046 [P] [US3] Test the writing stages in `tests/unit/test_writing_stages.py`: bullets given matched requirements only, summary and headline given all requirements, "not recorded" for a missing result, no requirements for overall bullets, title fallback, titles and skills limited to allowed values, recorded skills named by a requirement always included even when the match is unverified or the LLM omits them, citations assigned by code, and no contact details in requests
-- [ ] T047 [P] [US3] Test the `tailor` command in `tests/integration/test_tailor_command.py`: all output files, every job present, no targeted bullet based on missing or unverified evidence, no skill that is not recorded, a number warning, an LLM failure partway through, and a job description with no usable evidence
-- [ ] T048 [P] [US3] Test correction in `tests/integration/test_edit_and_render.py`: after editing one bullet in `content.yaml`, only that text changes in `resume.tex` and no LLM request is made
+- [X] T045 [P] [US3] Test achievement selection in `tests/unit/test_achievement_selection.py`: at least one bullet per job, overall bullets, both budget limits, a budget smaller than the number of jobs, unverified matches ignored, ties, and repeatable results
+- [X] T046 [P] [US3] Test the writing stages in `tests/unit/test_writing_stages.py`: bullets given matched requirements only, summary and headline given all requirements, "not recorded" for a missing result, no requirements for overall bullets, title fallback, titles and skills limited to allowed values, recorded skills named by a requirement always included even when the match is unverified or the LLM omits them, citations assigned by code, and no contact details in requests
+- [X] T047 [P] [US3] Test the `tailor` command in `tests/integration/test_tailor_command.py`: all output files, every job present, no targeted bullet based on missing or unverified evidence, no skill that is not recorded, a number warning, an LLM failure partway through, and a job description with no usable evidence
+- [X] T048 [P] [US3] Test correction in `tests/integration/test_edit_and_render.py`: after editing one bullet in `content.yaml`, only that text changes in `resume.tex` and no LLM request is made
 
 ### Implementation for User Story 3
 
-- [ ] T049 [US3] Implement achievement selection in `src/resume_tailor/selection.py`, following stage 4a in `docs/stage-contracts.md`
-- [ ] T050 [P] [US3] Write the title, bullet, skills, summary and headline prompts in `src/resume_tailor/llm/prompts/`, starting from the tested wording described in research.md R4
-- [ ] T051 [US3] Implement the writing stages in `src/resume_tailor/llm/stages.py`, following `contracts/llm.md` (depends on T050)
-- [ ] T052 [US3] Extend the graph in `src/resume_tailor/workflow.py` with selection, writing, assembly, rendering and compilation (depends on T049, T051)
-- [ ] T053 [US3] Add the `tailor` command to `src/resume_tailor/cli.py` with the same API key check, and save `content.yaml` before assembly, so generated text survives a later failure (depends on T052)
-- [ ] T054 [US3] Add an opt-in real-model test in `tests/llm/test_tailor_real.py` that completes a run and checks citations and output files (depends on T053)
-- [ ] T055 [US3] Run the three sample jobs, compare every bullet, summary and headline with its sources, correct unsupported claims in `content.yaml` and render again, time one more run with `examples/resume-tailor-50.yaml`, and record unsupported claims before and after correction, warnings and run times in `specs/001-tailor-resume/evaluation.md`, marking SC-008 as missed if the 50-achievement run takes more than 5 minutes; revise the prompts in `src/resume_tailor/llm/prompts/` and the output token limits where needed (SC-007, SC-008)
+- [X] T049 [US3] Implement achievement selection in `src/resume_tailor/selection.py`, following stage 4a in `docs/stage-contracts.md`
+- [X] T050 [P] [US3] Write the title, bullet, skills, summary and headline prompts in `src/resume_tailor/llm/prompts/`, starting from the tested wording described in research.md R4
+- [X] T051 [US3] Implement the writing stages in `src/resume_tailor/llm/stages.py`, following `contracts/llm.md` (depends on T050)
+- [X] T052 [US3] Extend the graph in `src/resume_tailor/workflow.py` with selection, writing, assembly, rendering and compilation (depends on T049, T051)
+- [X] T053 [US3] Add the `tailor` command to `src/resume_tailor/cli.py` with the same API key check, and save `content.yaml` before assembly, so generated text survives a later failure (depends on T052)
+- [X] T054 [US3] Add an opt-in real-model test in `tests/llm/test_tailor_real.py` that completes a run and checks citations and output files (depends on T053)
+- [X] T055 [US3] Run the three sample jobs, compare every bullet, summary and headline with its sources, correct unsupported claims in `content.yaml` and render again, time one more run with `examples/resume-tailor-50.yaml`, and record unsupported claims before and after correction, warnings and run times in `specs/001-tailor-resume/evaluation.md`, marking SC-008 as missed if the 50-achievement run takes more than 5 minutes; revise the prompts in `src/resume_tailor/llm/prompts/` and the output token limits where needed (SC-007, SC-008)
 
 **Checkpoint**: The full workflow works end to end
 
